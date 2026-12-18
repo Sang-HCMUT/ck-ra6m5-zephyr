@@ -2,7 +2,6 @@
 
 if SENSOR
 
-# Optional until drivers/sensor/ob1203/ exists (day 3).
-orsource "ob1203/Kconfig"
+rsource "ob1203/Kconfig"
 
 endif # SENSOR

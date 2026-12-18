@@ -1,0 +1,62 @@
+# Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+menuconfig OB1203
+	bool "Renesas OB1203 light and proximity sensor"
+	default y
+	depends on DT_HAS_RENESAS_OB1203_ENABLED
+	select I2C
+	help
+	  Enable driver for the Renesas OB1203 light and proximity sensor.
+
+if OB1203
+
+config OB1203_TRIGGER
+	bool
+
+choice OB1203_TRIGGER_MODE
+	prompt "Trigger mode"
+	default OB1203_TRIGGER_NONE
+	help
+	  Specify the type of triggering used by the driver.
+
+config OB1203_TRIGGER_NONE
+	bool "No trigger"
+
+config OB1203_TRIGGER_GLOBAL_THREAD
+	bool "Use global thread"
+	depends on GPIO
+	depends on $(dt_compat_any_has_prop,$(DT_COMPAT_RENESAS_OB1203),int-gpios)
+	select OB1203_TRIGGER
+
+config OB1203_TRIGGER_OWN_THREAD
+	bool "Use own thread"
+	depends on GPIO
+	depends on $(dt_compat_any_has_prop,$(DT_COMPAT_RENESAS_OB1203),int-gpios)
+	select OB1203_TRIGGER
+
+endchoice
+
+config OB1203_THREAD_PRIORITY
+	int "Thread priority"
+	depends on OB1203_TRIGGER_OWN_THREAD
+	default 10
+	help
+	  Priority of the thread used by the driver to handle interrupts.
+
+config OB1203_THREAD_STACK_SIZE
+	int "Thread stack size"
+	depends on OB1203_TRIGGER_OWN_THREAD
+	default 1024
+	help
+	  Stack size of the thread used by the driver to handle interrupts.
+
+config EMUL_OB1203
+	bool "Emulator for the OB1203"
+	default y
+	depends on EMUL
+	help
+	  Enable the I2C emulator for the OB1203. It models the register file
+	  and can inject bus errors, for driver tests.
+
+endif # OB1203
