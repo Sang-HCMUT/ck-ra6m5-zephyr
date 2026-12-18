@@ -81,10 +81,7 @@ def main() -> int:
     test = zephyr / "tests/drivers/sensor/ob1203"
     copy_tree(REPO / "tests/drivers/sensor/ob1203", test)
     copy(REPO / "tests/unit/ob1203_conv/src/main.c", test / "src/conv.c")
-    cmake = test / "CMakeLists.txt"
-    cmake.write_text(cmake.read_text(encoding="utf-8").replace(
-        "target_sources(app PRIVATE src/main.c)",
-        "target_sources(app PRIVATE src/main.c src/conv.c)"), encoding="utf-8", newline="\n")
+    # The test CMakeLists.txt globs src/*.c, so conv.c is picked up
     # The board is not upstream when the driver PR is opened
     yaml = test / "tests.yaml"
     yaml.write_text(re.sub(r"\n *- ck_ra6m5", "", yaml.read_text(encoding="utf-8")),

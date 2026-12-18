@@ -132,4 +132,80 @@ ZTEST(ob1203_conv, test_invalid_arguments)
 	zassert_equal(ob1203_ls_raw_to_micro_lux(1U, 0U, 0U, LUX_COEFF, NULL), -EINVAL);
 }
 
+/* Real value of a Q31 number, in micro-units */
+static int64_t q31_to_micro(int32_t value, int8_t shift)
+{
+	return ((int64_t)value * 1000000LL) / (1LL << (31 - shift));
+}
+
+ZTEST(ob1203_conv, test_q31_zero)
+{
+	int32_t value = 1;
+	int8_t shift = 1;
+
+	zassert_equal(ob1203_micro_to_q31(0U, &value, &shift), 0);
+	zassert_equal(value, 0);
+	zassert_equal(shift, 0);
+}
+
+ZTEST(ob1203_conv, test_q31_exact_values)
+{
+	int32_t value;
+	int8_t shift;
+
+	/* 0.5: no integer part, so shift 0 and value 2^30 */
+	zassert_equal(ob1203_micro_to_q31(500000U, &value, &shift), 0);
+	zassert_equal(shift, 0);
+	zassert_equal(value, 1 << 30);
+
+	/* 1.0: one integer bit */
+	zassert_equal(ob1203_micro_to_q31(1000000U, &value, &shift), 0);
+	zassert_equal(shift, 1);
+	zassert_equal(value, 1 << 30);
+
+	/* 5000.5 lux: 13 integer bits, 5000.5 * 2^18 */
+	zassert_equal(ob1203_micro_to_q31(5000500000ULL, &value, &shift), 0);
+	zassert_equal(shift, 13);
+	zassert_equal(value, 1310851072);
+}
+
+ZTEST(ob1203_conv, test_q31_round_trip)
+{
+	static const uint64_t cases[] = {
+		1U, 999999U, 4999998720ULL, 65535000000ULL, 1048575000000ULL, 39088009574400ULL,
+	};
+	int32_t value;
+	int8_t shift;
+
+	for (size_t i = 0; i < ARRAY_SIZE(cases); i++) {
+		int64_t back;
+		int64_t step;
+
+		zassert_equal(ob1203_micro_to_q31(cases[i], &value, &shift), 0);
+		zassert_true(value >= 0);
+
+		/* Error below one Q31 step, plus one micro-unit of rounding */
+		back = q31_to_micro(value, shift);
+		step = q31_to_micro(1, shift) + 1;
+		zassert_true(((int64_t)cases[i] - back) >= 0);
+		zassert_true(((int64_t)cases[i] - back) <= step, "case %u: %lld vs %llu",
+			     (unsigned int)i, back, cases[i]);
+	}
+}
+
+ZTEST(ob1203_conv, test_q31_limits)
+{
+	int32_t value;
+	int8_t shift;
+
+	/* Largest integer part that fits: 2^31 - 1 */
+	zassert_equal(ob1203_micro_to_q31(2147483647ULL * 1000000ULL, &value, &shift), 0);
+	zassert_equal(shift, 31);
+	zassert_equal(value, INT32_MAX);
+
+	zassert_equal(ob1203_micro_to_q31(2147483648ULL * 1000000ULL, &value, &shift), -ERANGE);
+	zassert_equal(ob1203_micro_to_q31(1U, NULL, &shift), -EINVAL);
+	zassert_equal(ob1203_micro_to_q31(1U, &value, NULL), -EINVAL);
+}
+
 ZTEST_SUITE(ob1203_conv, NULL, NULL, NULL, NULL, NULL);
