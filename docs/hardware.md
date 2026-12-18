@@ -1,6 +1,6 @@
 # Phần cứng CK-RA6M5 v1: bảng chân
 
-Nguồn: schematic D018162_04 rev 3.10 (`../../ck-ra6m5-v1-schematic.pdf`). Cột "Trang" là số trang trong schematic.
+Nguồn: schematic D018162_04 rev 3.10 (`reference/ck-ra6m5-v1-schematic.pdf` trong workspace, không commit). Cột "Trang" là số trang trong schematic.
 
 Bảng này được trích từ bản text của PDF, nên phần bảng có thể bị vỡ. **Trước khi đưa chân nào vào `.dts`, mở PDF kiểm lại**, rồi điền cột "Đã xác nhận":
 

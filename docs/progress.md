@@ -1,13 +1,13 @@
 # Tiến độ 7 ngày
 
-Theo `plan.md`. Mỗi ngày chỉ xong khi **test cuối ngày pass**, không chỉ build pass.
+Theo kế hoạch 7 ngày (`.claude/plan.md` trong workspace, không commit). Mỗi ngày chỉ xong khi **test cuối ngày pass**, không chỉ build pass.
 
 Nếu trễ, giữ theo thứ tự ưu tiên: board port pass test trên board → PR board port → driver pass emulated test → driver pass trên board. Trigger và PR driver có thể dời sang tuần sau.
 
 ## Trước ngày 1
 
 - [x] Tìm `ck_ra6m5` trong `boards/renesas/` và trong Issues/PR của Zephyr trên GitHub: **chưa có** (2026-12-17)
-- [x] Tìm OB1203 trong `drivers/sensor/` và trong PR: **chưa có** (2026-12-17). Nếu sau này có người làm → xem lại phương án trong `CK-RA6M5_Zephyr_Plan.md` §6
+- [x] Tìm OB1203 trong `drivers/sensor/` và trong PR: **chưa có** (2026-12-17). Nếu sau này có người làm → xem lại phương án trong `.claude/CK-RA6M5_Zephyr_Plan.md` §6
   - Zephyr `main` @ `1806ef86003089850b6e460fd17d7313c132cb5d` (2026-12-17): grep `ob1203` trong `drivers/sensor`, `dts/bindings/sensor`, `include/zephyr/drivers/sensor`, `tests/drivers/sensor`, `tests/drivers/build_all/sensor`, `samples/sensor`, `boards/renesas` → 0 kết quả. Driver Renesas hiện có: `hs300x`, `hs400x`, `isl29035`.
   - GitHub search (PR + issue, mở và đã đóng) trên `zephyr` và `hal_renesas` với `OB1203`, `ck_ra6m5`, `ck-ra6m5`, `CK-RA6M5` → 0 kết quả.
   - Kiểm lại trước khi mở PR (ngày 7), vì trong tuần có thể có người gửi PR.

@@ -8,7 +8,7 @@ Quy ước: mục mới nhất ở trên cùng mỗi phần. Ảnh trace logic a
 
 ## 1. Datasheet OB1203: trích cho driver
 
-Nguồn: OB1203 datasheet, Renesas, tháng 7/2022, 72 trang (`docs/datasheets/ob1203.pdf`, không commit). Đối chiếu thêm FSP `rm_ob1203` (fsp v5.0.0).
+Nguồn: OB1203 datasheet, Renesas, tháng 7/2022, 72 trang (`reference/OB1203-Datasheet-20220722.pdf` trong workspace, không commit). Đối chiếu thêm FSP `rm_ob1203` (fsp v5.0.0).
 
 | Phần trong datasheet | Giá trị | Mục / trang | Vào đâu trong code |
 | --- | --- | --- | --- |

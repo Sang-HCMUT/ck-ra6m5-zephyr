@@ -7,7 +7,6 @@ twister-out*/
 map.yml
 
 # Vendor PDFs: copyrighted, keep local only
-docs/datasheets/
 
 # Python
 __pycache__/
