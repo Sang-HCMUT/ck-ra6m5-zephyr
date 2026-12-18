@@ -32,4 +32,5 @@ manifest:
           - cmsis        # Cortex-M core headers (qemu_cortex_m3)
           - cmsis_6      # Cortex-M33 core headers (RA6M5)
           - hal_renesas  # FSP: RA SoC, pinctrl, SCI, IIC, flash drivers
+          - hal_tdk      # ICP-10101 pressure sensor driver (in-tree icp101xx)
           - segger       # RTT console, useful when UART console is not up yet

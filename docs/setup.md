@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Zephyr | v4.5.0 | Pin trong `west.yml`. Trước khi mở PR upstream thì rebase lên `main`. |
 | Zephyr SDK | 1.0.1 | Đúng với `deps/zephyr/SDK_VERSION`. Chỉ cần toolchain `arm-zephyr-eabi`. |
-| Module | `cmsis`, `cmsis_6`, `hal_renesas`, `segger` | Lọc bằng `name-allowlist` trong `west.yml` |
+| Module | `cmsis`, `cmsis_6`, `hal_renesas`, `hal_tdk`, `segger` | Lọc bằng `name-allowlist` trong `west.yml` |
 | west | ≥ 1.2 | Máy hiện tại có 1.4.0 |
 | J-Link | V9.24a | |
 
@@ -17,7 +17,7 @@ E:\CK_RA6M5\              ← west topdir (.west\config)
 ├── ck-ra6m5-zephyr\      ← manifest repo (git)
 └── deps\
     ├── zephyr\           ← v4.5.0, không sửa trực tiếp
-    └── modules\hal\{cmsis, cmsis_6, renesas}, modules\debug\segger
+    └── modules\hal\{cmsis, cmsis_6, renesas, tdk}, modules\debug\segger
 ```
 
 `E:\ecu-ws` là workspace riêng của project STM32 (cũng dùng v4.5.0). Hai workspace độc lập, không dùng chung `deps`.
