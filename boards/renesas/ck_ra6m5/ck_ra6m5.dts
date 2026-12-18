@@ -1,0 +1,163 @@
+/*
+ * Copyright The Zephyr Project Contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/dts-v1/;
+
+#include <renesas/ra/ra6/r7fa6m5bh3cfc.dtsi>
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+#include "ck_ra6m5-pinctrl.dtsi"
+
+/ {
+	model = "Renesas CK-RA6M5";
+	compatible = "renesas,ra6m5", "renesas,ra";
+
+	chosen {
+		zephyr,sram = &sram0;
+		zephyr,flash-controller = &code_flash_ctrl;
+		zephyr,flash = &code_flash;
+		zephyr,console = &uart5;
+		zephyr,shell-uart = &uart5;
+		zephyr,entropy = &trng;
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		/* LED1/3/4: MCU pin drives the anode through 10K (sheet 5) */
+		led1: led1 {
+			gpios = <&ioport6 10 GPIO_ACTIVE_HIGH>;
+			label = "LED1 red";
+		};
+
+		led3: led3 {
+			gpios = <&ioport6 9 GPIO_ACTIVE_HIGH>;
+			label = "LED3 green";
+		};
+
+		led4: led4 {
+			gpios = <&ioport6 1 GPIO_ACTIVE_HIGH>;
+			label = "LED4 blue";
+		};
+
+		/* LED2: common-anode RGB LED tied to 3.3 V (sheet 5) */
+		led2_red: led2_red {
+			gpios = <&ioport6 2 GPIO_ACTIVE_LOW>;
+			label = "LED2 RGB red";
+		};
+
+		led2_green: led2_green {
+			gpios = <&ioport6 3 GPIO_ACTIVE_LOW>;
+			label = "LED2 RGB green";
+		};
+
+		led2_blue: led2_blue {
+			gpios = <&ioport6 5 GPIO_ACTIVE_LOW>;
+			label = "LED2 RGB blue";
+		};
+	};
+
+	buttons {
+		compatible = "gpio-keys";
+
+		/* S2: external 10K pull-up (R24), switch to GND (sheet 5) */
+		button0: s2 {
+			gpios = <&ioport8 4 GPIO_ACTIVE_LOW>;
+			label = "User push button S2";
+			zephyr,code = <INPUT_KEY_0>;
+		};
+	};
+
+	aliases {
+		led0 = &led1;
+		led1 = &led3;
+		led2 = &led4;
+		sw0 = &button0;
+		i2c-0 = &iic0;
+		watchdog0 = &wdt;
+	};
+};
+
+/*
+ * The 24 MHz main crystal X1 and its load capacitors are marked DNF on
+ * schematic sheet 3, so the PLL runs from HOCO: 20 MHz / 2 * 20 = 200 MHz.
+ */
+&pll {
+	clocks = <&hoco>;
+	div = <2>;
+	mul = <20 0>;
+	status = "okay";
+};
+
+&sci5 {
+	pinctrl-0 = <&sci5_default>;
+	pinctrl-names = "default";
+	status = "okay";
+
+	uart5: uart {
+		current-speed = <115200>;
+		status = "okay";
+	};
+};
+
+&iic0 {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+	interrupts = <86 1>, <87 1>, <88 1>, <89 1>;
+	interrupt-names = "rxi", "txi", "tei", "eri";
+	clock-frequency = <I2C_BITRATE_FAST>;
+	pinctrl-0 = <&iic0_default>;
+	pinctrl-names = "default";
+};
+
+&ioport0 {
+	status = "okay";
+};
+
+&ioport4 {
+	status = "okay";
+};
+
+&ioport5 {
+	status = "okay";
+};
+
+&ioport6 {
+	status = "okay";
+};
+
+&ioport8 {
+	status = "okay";
+};
+
+/* S2 on P804 */
+&port_irq1 {
+	interrupts = <40 12>;
+	status = "okay";
+};
+
+&data_flash {
+	partitions {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		storage_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0x0 DT_SIZE_K(8)>;
+		};
+	};
+};
+
+&trng {
+	status = "okay";
+};
+
+&wdt {
+	status = "okay";
+};

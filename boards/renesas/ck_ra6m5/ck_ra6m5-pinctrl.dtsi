@@ -1,0 +1,23 @@
+/*
+ * Copyright The Zephyr Project Contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+&pinctrl {
+	sci5_default: sci5_default {
+		group1 {
+			/* tx rx: on-board RL78/G1C USB-serial (schematic sheet 15) */
+			psels = <RA_PSEL(RA_PSEL_SCI_5, 5, 1)>,
+				<RA_PSEL(RA_PSEL_SCI_5, 5, 2)>;
+		};
+	};
+
+	iic0_default: iic0_default {
+		group1 {
+			/* SCL0 SDA0: on-board sensor bus (schematic sheet 12) */
+			psels = <RA_PSEL(RA_PSEL_I2C, 4, 0)>,
+				<RA_PSEL(RA_PSEL_I2C, 4, 1)>;
+			drive-strength = "medium";
+		};
+	};
+};

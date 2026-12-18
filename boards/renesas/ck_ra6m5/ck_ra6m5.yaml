@@ -1,0 +1,13 @@
+identifier: ck_ra6m5
+name: Renesas CK-RA6M5
+type: mcu
+arch: arm
+ram: 512
+flash: 2048
+toolchain:
+  - zephyr
+  - gnuarmemb
+# Only list features that have passed tests on hardware.
+supported:
+  - gpio
+vendor: renesas
