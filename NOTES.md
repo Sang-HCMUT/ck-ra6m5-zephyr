@@ -52,6 +52,15 @@ Nguồn: OB1203 datasheet, phiên bản: `____`
 - Tài liệu: `deps/zephyr/dts/arm/renesas/ra/ra6/r7fa6m5xh.dtsi`, phần `&ioport8` và `&ioport4`.
 - Trả lời: P804 thuộc `port_irq1`, P403 thuộc `port_irq14`, khớp với nhãn IRQ01/IRQ14 trên schematic. Slot NVIC do board tự chọn. Slot đã bị dtsi chiếm: 0–35, 38–39, 49–51, 54–60, 74–85. Board dùng 40 cho `port_irq1` và 86–89 cho IIC0.
 
+### 2026-12-18: Kiểm tra trước lần flash đầu tiên
+- Tài liệu: `renesas/ra-fsp-examples` → `example_projects/ck_ra6m5/{sci_uart,iic_master}/.../configuration.xml` (cấu hình chính thức của Renesas cho CK-RA6M5); `deps/zephyr/boards/renesas/fpb_ra6e1`.
+- Trả lời:
+  - Clock: ví dụ của Renesas cũng lấy PLL từ HOCO (16 MHz /2 ×25 = 200 MHz) → xác nhận board không dùng X1. Cấu hình của mình (HOCO 20 MHz /2 ×20) giống hệt `fpb_ra6e1` upstream (RA6 Cortex-M33 200 MHz).
+  - Chân: `p501.sci5.txd`, `p502.sci5.rxd` (`USB_SERIAL_TXD/RXD`), `p400.iic0.scl`, `p401.iic0.sda`, P610 = `LED1`, P609 = `LED3`, P601 = `LED4`, P602/P603/P605 = `LED2_RED/GREEN/BLUE`, P804 = `SWITCH_S2`, P403 = `OB1203_INT`. Khớp 100% với DTS.
+  - Option-setting memory (`0x0100A100`–`0x0100A2D0`): 72/72 byte giống bản build của `ek_ra6m5`, gần hết là `0xFF`. Không bật IWDT/WDT lúc boot, không khóa ID code.
+  - Bản v2 (FSP `ra6m5_ck_v2`) dùng cùng chân LED, chỉ đổi nhãn.
+- Áp dụng vào: không cần sửa DTS.
+
 Mẫu:
 
 ```

@@ -78,7 +78,20 @@ Build output: `E:\CK_RA6M5\build\{hello_world,blinky,button}`.
 
 ---
 
-## 4. Test trên board (điền sau khi flash)
+## 4. Kiểm tra trước khi flash (2026-12-18)
+
+| Điểm kiểm | Bằng chứng | Kết quả |
+| --- | --- | --- |
+| Nguồn clock PLL | Example `sci_uart` chính thức cho CK-RA6M5 dùng PLL ← HOCO; `fpb_ra6e1` upstream dùng đúng HOCO /2 ×20 | OK |
+| SCI5 P501/P502 | `p501.sci5.txd`, `p502.sci5.rxd` trong `configuration.xml` của Renesas | OK |
+| IIC0 P400/P401 | `p400.iic0.scl`, `p401.iic0.sda` trong example `iic_master` | OK |
+| LED, S2, OB1203_INT | Tên symbolic trong `configuration.xml` khớp DTS | OK |
+| Option-setting memory | 72/72 byte trùng với bản build của `ek_ra6m5` | OK |
+| Board v2 | Cùng chân LED (FSP `ra6m5_ck_v2`) | OK cho `blinky` |
+
+Phần không kiểm tĩnh được: kết nối J-Link OB và driver USB trên PC, cổng COM của RL78, trạng thái TrustZone còn lại từ project cũ trên chip.
+
+## 5. Test trên board (điền sau khi flash)
 
 ```powershell
 cd E:\CK_RA6M5
@@ -100,7 +113,7 @@ Nếu fail: xem bảng phân biệt triệu chứng (im lặng / ký tự rác /
 
 ---
 
-## 5. Còn tồn
+## 6. Còn tồn
 
 - [ ] Flash và test 3 sample trên board (mục 4)
 - [ ] Tải RA6M5 Hardware Manual → kiểm giới hạn tần số vào/ra của PLL khi chạy bằng HOCO
@@ -109,7 +122,7 @@ Nếu fail: xem bảng phân biệt triệu chứng (im lặng / ký tự rác /
 - [ ] Xóa thư mục tạm `E:\hm`
 - [ ] Ký lại commit bằng email cá nhân trước khi push
 
-## 6. Ngày 2: dự kiến
+## 7. Ngày 2: dự kiến
 
 - Hardware map cho twister (`map.yml`), chạy `tests/drivers/uart`, `gpio` (overlay loopback trên PMOD2), `i2c`, `flash/common` trên board.
 - `i2c scan` trên I2C0: kỳ vọng thấy 0x44, 0x53, 0x32, 0x33, 0x63, 0x68.
