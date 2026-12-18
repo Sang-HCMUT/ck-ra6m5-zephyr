@@ -74,7 +74,7 @@ python3 ck-ra6m5-zephyr/scripts/stage_upstream.py <zephyr>
 | `dts/bindings/sensor/renesas,ob1203.yaml` | same path |
 | `include/zephyr/drivers/sensor/ob1203.h` | same path |
 | `tests/drivers/sensor/ob1203/` | same path, `ck_ra6m5` removed from `platform_allow` |
-| `tests/unit/ob1203_conv/src/main.c` | `tests/drivers/sensor/ob1203/src/conv.c` (second suite in the same test) |
+| `tests/unit/ob1203_conv/src/main.c` | `tests/drivers/sensor/ob1203/src/conv.c` (extra suite in the same test; the test globs `src/*.c`) |
 | – | node `ob1203@df` in `tests/drivers/build_all/sensor/i2c.dtsi`, `CONFIG_OB1203_TRIGGER_*` in `sensors_trigger_*.conf` |
 
 The sample and the board tests stay here: upstream does not take per-driver samples
@@ -103,8 +103,9 @@ without a reason, and the board tests need the board.
 
 ## Review comments to expect
 
-- **Async read/decoder API** (`sensor_read`, RTIO): newer drivers are often asked for it. The
-  driver has the classic fetch/get API only.
+- **Async read/decoder API**: done (`ob1203_async.c`, `ob1203_decoder.c`, tested in
+  `tests/drivers/sensor/ob1203/src/async.c`). Streaming (FIFO/trigger through RTIO) is not
+  implemented; the part has no FIFO.
 - **Emulator backend for the generic sensor test** (`emul_sensor_driver_api`): optional,
   sometimes requested.
 - **Private raw channels** in the public header: reviewers may ask whether they are needed.
