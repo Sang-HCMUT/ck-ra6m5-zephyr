@@ -2,7 +2,8 @@
 
 Zephyr RTOS board port for the Renesas **CK-RA6M5 v1** (RA6M5, Cortex-M33) and an out-of-tree sensor driver for the Renesas **OB1203** light/proximity/PPG sensor.
 
-> Status: all software is written and builds cleanly; hardware (layer 3) results are pending.
+> Status: unit and emulated tests (layers 1 and 2) pass in CI, also with the driver staged into the
+> upstream Zephyr tree; hardware (layer 3) results are pending.
 > A row says **pass** only after the test has run, never because it builds.
 
 ## What's here
@@ -12,9 +13,9 @@ Zephyr RTOS board port for the Renesas **CK-RA6M5 v1** (RA6M5, Cortex-M33) and a
 | Board port `ck_ra6m5` | `boards/renesas/ck_ra6m5/` | builds; hardware run pending |
 | OB1203 DT binding | `dts/bindings/sensor/renesas,ob1203.yaml` | done |
 | OB1203 driver (fetch/get, async `sensor_read` + decoder, thresholds, data-ready trigger, PM) | `drivers/sensor/ob1203/` | builds, 0 warnings |
-| OB1203 I2C emulator (fault injection: NACK, wrong part) | `drivers/sensor/ob1203/ob1203_emul.c` | builds |
-| Unit tests (conversion, datasheet example, Q31) | `tests/unit/ob1203_conv/` | 12/12 pass (host gcc); CI pending |
-| Emulated driver tests (18 cases incl. async read, 3 trigger modes) | `tests/drivers/sensor/ob1203/` | CI pending |
+| OB1203 I2C emulator (fault injection: NACK, wrong part) | `drivers/sensor/ob1203/ob1203_emul.c` | used by the emulated tests |
+| Unit tests (conversion, datasheet example, Q31) | `tests/unit/ob1203_conv/` | **pass** 12/12 (`native_sim`, `qemu_cortex_m3`) |
+| Emulated driver tests (18 cases incl. async read, 3 trigger modes) | `tests/drivers/sensor/ob1203/` | **pass** on `native_sim` and `qemu_cortex_m3`, all 3 trigger modes, 0 failed |
 | Board tests (I2C bus scan, OB1203 on hardware) | `tests/boards/ck_ra6m5/` | hardware run pending |
 | Sample (CSV over console) | `samples/ob1203/` | builds |
 | Hardware test runner | `scripts/hw_test.ps1`, `docs/hw-test.md` | ready |
@@ -82,7 +83,8 @@ Three layers, each catching a different class of bug:
 | Layer | Where | Result |
 | --- | --- | --- |
 | 1 Unit | host gcc (ztest shim) | 12/12 pass |
-| 1 + 2 | GitHub Actions, `native_sim/native/64` + `qemu_cortex_m3` | pending first push |
+| 1 + 2 | GitHub Actions, `native_sim/native/64` + `qemu_cortex_m3` | **pass**: unit 12/12; emulated 17/18, 17/18, 15/18 per trigger mode, the rest skipped by design ([run](https://github.com/Sang-HCMUT/ck-ra6m5-zephyr/actions/runs/50234064678)) |
+| 2 upstream | Driver staged into Zephyr, `native_sim` 32/64-bit + `build_all/sensor` | **pass**: 186/186 test cases, `build_all/sensor` 16/16 built, 0 warnings |
 | 3 Hardware | CK-RA6M5, `scripts/hw_test.ps1` | pending |
 
 ## Logic analyzer traces

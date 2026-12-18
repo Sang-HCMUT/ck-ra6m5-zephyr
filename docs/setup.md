@@ -96,8 +96,11 @@ west twister --device-testing --hardware-map map.yml -p ck_ra6m5 -T <thư mục 
 
 `.github/workflows/ci.yml` dùng `zephyrproject-rtos/action-zephyr-setup@v1`:
 
+Job `build-and-test`:
 1. Smoke build `hello_world` cho `ek_ra6m5`: kiểm manifest và toolchain.
-2. Build-only cho `ck_ra6m5`: chỉ chạy khi đã có `boards/renesas/ck_ra6m5/board.yml`.
-3. Twister `native_sim` trên `tests/`: chỉ chạy khi đã có `testcase.yaml`.
+2. Build-only mọi image `ck_ra6m5` dùng trên board (twister).
+3. Lớp 1 + 2: twister trên `native_sim/native/64` và `qemu_cortex_m3` cho `tests/unit` và `tests/drivers`.
 
-`qemu_cortex_m3` chưa có trong CI. Thêm vào ở ngày 5, sau khi xác nhận runner có QEMU.
+Job `upstream-dry-run`: kéo thêm `hal_st` và `hal_wurthelektronik`, chép driver vào `deps/zephyr` bằng `scripts/stage_upstream.py`, rồi chạy test driver và `build_all/sensor` trên `native_sim`.
+
+Log CI xem bằng `gh run view <id> --log-failed`. Artifact `twister-reports` và `twister-upstream` chứa `twister.json`.

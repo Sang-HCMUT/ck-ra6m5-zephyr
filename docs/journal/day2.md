@@ -2,7 +2,7 @@
 
 **Mục tiêu:** chưa có board trong tay, nên làm hết phần mềm của plan ngày 2–6 trong một lượt. Cuối cùng chỉ còn nạp code, đọc log và đo tín hiệu (ngày 7, `docs/hw-test.md`).
 
-**Trạng thái:** code xong, 10 cấu hình build pass với 0 warning, checkpatch sạch, unit test pass 8/8 bằng gcc trên host. **Lớp 1 + 2 trên `native_sim`/QEMU: chờ CI. Lớp 3: chưa chạy.**
+**Trạng thái:** code xong, 10 cấu hình build pass với 0 warning, checkpatch sạch. **Lớp 1 + 2 pass trên CI** (`native_sim`, `qemu_cortex_m3`, cả trong cây Zephyr upstream). **Lớp 3: chưa chạy.**
 
 ---
 
@@ -58,7 +58,7 @@ Không đưa OB1203 vào DTS của board. Node OB1203 nằm trong overlay (`test
 | `twister -p ck_ra6m5 --cmake-only` với các thư mục của `hw_test.ps1` | 11 kịch bản được chọn, 0 lỗi |
 | checkpatch (cấu hình `.checkpatch.conf` của Zephyr) trên mọi file `.c`, `.h`, `.dts` mới | 0 warning |
 | Unit test bằng gcc trên host (shim ztest) | 8/8 pass |
-| Lớp 2 chạy thật (`native_sim`, QEMU) | **chưa chạy**: máy không có QEMU, WSL chưa có distro. Chạy trên CI |
+| Lớp 2 chạy thật (`native_sim`, QEMU) | máy không có QEMU, WSL chưa có distro, nên chạy trên CI: xem mục 6 |
 
 ## 4. Bug gặp trong ngày
 
@@ -69,7 +69,17 @@ Chi tiết ở `NOTES.md` §3:
 
 ## 5. Còn tồn
 
-- [ ] Push lên GitHub để CI chạy lớp 1 + 2 lần đầu.
+- [x] Push lên GitHub để CI chạy lớp 1 + 2 lần đầu.
 - [ ] Lớp 3 trên board: `docs/hw-test.md`.
 - [ ] Ảnh board `ck_ra6m5.webp` cho doc upstream.
-- [ ] Hai commit đầu còn trailer `Signed-off-by` và `Co-Authored-By` sai. Sửa trước khi push (xem day1).
+- [x] Hai commit đầu còn trailer `Signed-off-by` và `Co-Authored-By` sai: đã viết lại toàn bộ lịch sử với email cá nhân trước khi push.
+
+## 6. CI lần đầu (chiều 2026-12-18)
+
+| Run | Kết quả | Việc đã làm |
+| --- | --- | --- |
+| 50229020001 | Đỏ cả hai job. QEMU pass, `native_sim` lỗi `DT_N_S_gpio_emul_PATH redefined`; `build_all/sensor` dừng ở Kconfig vì thiếu `hal_st` | Đổi tên node GPIO emulator; job dry-run kéo thêm HAL |
+| 50232848963 | `build-and-test` xanh; dry-run đỏ: `west update <tên>` không dùng được với project lấy qua import | Dùng `west update` không kèm tên |
+| 50234064678 | **Xanh cả hai job** | Ghi kết quả vào NOTES §4, README, progress |
+
+Kết quả lớp 1 + 2: unit 12/12 trên `native_sim` và `qemu_cortex_m3`; test driver 0 fail ở cả 3 chế độ trigger; trong cây Zephyr: 186/186 test case pass, `build_all/sensor` 16/16 build, 0 warning. Chi tiết hai bug ở `NOTES.md` §3.

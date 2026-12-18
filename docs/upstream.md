@@ -89,7 +89,7 @@ without a reason, and the board tests need the board.
 | ClangFormat | notices fixed; one left on purpose: clang-format wants `}` of the config initializer joined to the `IF_ENABLED()` line |
 | Gitlint | fails until the commit has your `Signed-off-by:` |
 | Kconfig, ModulesMaintainers | fail only in this workspace: symbols from modules not fetched by `west.yml` (LVGL, Percepio, CMSIS-DSP), and the clone sits inside this west workspace. Re-run in a full `west init` workspace before pushing |
-| `build_all/sensor` | `native_sim` only; runs in CI job `upstream-dry-run` |
+| Driver tests and `build_all/sensor` on `native_sim` 32/64-bit (CI job `upstream-dry-run`, run 50234064678) | pass: 186/186 test cases, 16/16 build_all configurations, 0 warnings |
 
 ## Before pushing
 
