@@ -1,0 +1,96 @@
+# Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Renesas OB1203 light, proximity and PPG sensor.
+
+  The driver supports the light sensor (LS mode: green, clear and
+  temperature compensation channels) and the proximity sensor (PS mode).
+  PPG measurements are not supported.
+
+  Example:
+
+    &i2c0 {
+      ob1203@53 {
+        compatible = "renesas,ob1203";
+        reg = <0x53>;
+        int-gpios = <&gpio0 3 GPIO_ACTIVE_LOW>;
+      };
+    };
+
+compatible: "renesas,ob1203"
+
+include: [sensor-device.yaml, i2c-device.yaml]
+
+properties:
+  int-gpios:
+    type: phandle-array
+    description: |
+      INT pin. The pin is open drain and active low (datasheet section 7.6),
+      so flag it GPIO_ACTIVE_LOW and provide a pull-up.
+
+  ls-gain:
+    type: int
+    default: 3
+    enum: [1, 3, 6]
+    description: |
+      Light sensor analog gain mode (LS_GAIN register). The default is the
+      power-on reset value.
+
+  ls-resolution-bits:
+    type: int
+    default: 18
+    enum: [20, 19, 18, 17, 16, 13]
+    description: |
+      Light sensor ADC resolution. It also sets the conversion time:
+      20 bit = 400 ms, 19 = 200 ms, 18 = 100 ms, 17 = 50 ms, 16 = 25 ms,
+      13 = 3.125 ms. The default is the power-on reset value.
+
+  ls-measurement-period-ms:
+    type: int
+    default: 100
+    enum: [25, 50, 100, 200, 500, 1000, 2000]
+    description: |
+      Time between light sensor measurements. The default is the power-on
+      reset value.
+
+  ls-lux-coefficient:
+    type: int
+    default: 48676
+    description: |
+      Green channel to lux coefficient in micro-lux per count, applied after
+      scaling the reading to gain 6 and 20 bit (datasheet equations 1 to 3).
+      The default is derived from the datasheet Table 4 example: 4280 counts
+      at gain 1 and 18 bit for 5 klx of 3050 K LED light. Calibrate it for
+      the cover glass and light source of the product.
+
+  ps-led-current:
+    type: int
+    default: 511
+    description: |
+      Proximity LED current code, 0 to 1023 (0 to 250 mA, about 0.244 mA per
+      step). The default 511 (125 mA) is the power-on reset value.
+
+  ps-pulses:
+    type: int
+    default: 8
+    enum: [1, 2, 4, 8, 16, 32]
+    description: |
+      Number of LED pulses per proximity measurement. The default is the
+      power-on reset value. Not every combination of pulses, pulse width and
+      period is valid; see datasheet section 8.2.12.
+
+  ps-pulse-width-us:
+    type: int
+    default: 42
+    enum: [26, 42, 71]
+    description: |
+      Proximity LED pulse width. The default is the power-on reset value.
+
+  ps-measurement-period-us:
+    type: int
+    default: 100000
+    enum: [3125, 6250, 12500, 25000, 50000, 100000, 200000, 400000]
+    description: |
+      Time between proximity measurements. The default is the power-on reset
+      value.
