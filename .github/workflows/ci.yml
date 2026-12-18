@@ -6,6 +6,12 @@ on:
   push:
   pull_request:
 
+# A new push to the same branch or PR cancels the run still in progress,
+# e.g. after a force-push that only adds Signed-off-by trailers.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
     runs-on: ubuntu-24.04
