@@ -1,0 +1,14 @@
+common:
+  tags:
+    - drivers
+    - sensor
+  harness: ztest
+tests:
+  drivers.sensor.ob1203.conv:
+    platform_allow:
+      - native_sim
+      - native_sim/native/64
+      - qemu_cortex_m3
+      - ck_ra6m5
+    integration_platforms:
+      - native_sim

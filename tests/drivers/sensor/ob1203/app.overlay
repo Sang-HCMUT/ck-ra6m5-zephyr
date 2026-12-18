@@ -1,0 +1,57 @@
+/*
+ * Copyright The Zephyr Project Contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/i2c/i2c.h>
+
+/ {
+	test_gpio: gpio-emul {
+		compatible = "zephyr,gpio-emul";
+		gpio-controller;
+		#gpio-cells = <2>;
+		ngpios = <8>;
+		rising-edge;
+		falling-edge;
+		high-level;
+		low-level;
+		status = "okay";
+	};
+
+	test_i2c: i2c@100 {
+		compatible = "zephyr,i2c-emul-controller";
+		reg = <0x100 4>;
+		clock-frequency = <I2C_BITRATE_FAST>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		status = "okay";
+
+		/* Non-default settings so that every configuration write is visible */
+		ob1203: ob1203@53 {
+			compatible = "renesas,ob1203";
+			reg = <0x53>;
+			int-gpios = <&test_gpio 0 GPIO_ACTIVE_LOW>;
+			ls-gain = <1>;
+			ls-resolution-bits = <18>;
+			ls-measurement-period-ms = <200>;
+			ps-led-current = <256>;
+			ps-pulses = <16>;
+			ps-pulse-width-us = <26>;
+			ps-measurement-period-us = <25000>;
+		};
+
+		/* Initialized from the tests to exercise init failures */
+		ob1203_wrong_part: ob1203@54 {
+			compatible = "renesas,ob1203";
+			reg = <0x54>;
+			zephyr,deferred-init;
+		};
+
+		ob1203_no_ack: ob1203@55 {
+			compatible = "renesas,ob1203";
+			reg = <0x55>;
+			zephyr,deferred-init;
+		};
+	};
+};
