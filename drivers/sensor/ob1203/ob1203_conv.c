@@ -39,3 +39,37 @@ int ob1203_ls_raw_to_micro_lux(uint32_t raw, uint8_t gain_code, uint8_t res_code
 
 	return 0;
 }
+
+#define MICRO_PER_UNIT 1000000ULL
+#define Q31_FRAC_BITS  31
+
+int ob1203_micro_to_q31(uint64_t micro, int32_t *value, int8_t *shift)
+{
+	uint64_t integer = micro / MICRO_PER_UNIT;
+	uint64_t frac = micro % MICRO_PER_UNIT;
+	uint8_t bits = 0U;
+
+	if ((value == NULL) || (shift == NULL)) {
+		return -EINVAL;
+	}
+
+	/* Number of bits of the integer part */
+	while ((bits <= Q31_FRAC_BITS) && ((integer >> bits) != 0U)) {
+		bits++;
+	}
+
+	if (bits > Q31_FRAC_BITS) {
+		return -ERANGE;
+	}
+
+	/*
+	 * integer < 2^bits, so integer << (31 - bits) < 2^31, and the fraction
+	 * adds less than one step of that scale. frac < 2^20, so the shift of
+	 * the fraction cannot overflow 64 bits.
+	 */
+	*value = (int32_t)((integer << (Q31_FRAC_BITS - bits)) +
+			   ((frac << (Q31_FRAC_BITS - bits)) / MICRO_PER_UNIT));
+	*shift = (int8_t)bits;
+
+	return 0;
+}

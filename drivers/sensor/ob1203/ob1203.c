@@ -46,17 +46,11 @@ int ob1203_write_le(const struct device *dev, uint8_t reg, uint32_t val, uint8_t
 	return i2c_burst_write_dt(&cfg->i2c, reg, buf, len);
 }
 
-static int ob1203_sample_fetch(const struct device *dev, enum sensor_channel chan)
+int ob1203_read_raw(const struct device *dev, struct ob1203_raw *raw)
 {
 	const struct ob1203_config *cfg = dev->config;
-	struct ob1203_data *data = dev->data;
 	uint8_t buf[OB1203_DATA_LEN];
 	int ret;
-
-	if ((chan != SENSOR_CHAN_ALL) && (chan != SENSOR_CHAN_LIGHT) &&
-	    (chan != SENSOR_CHAN_PROX)) {
-		return -ENOTSUP;
-	}
 
 	/* One burst read keeps the PS and LS values of the same cycle together */
 	ret = i2c_burst_read_dt(&cfg->i2c, OB1203_REG_PS_DATA_0, buf, sizeof(buf));
@@ -65,12 +59,24 @@ static int ob1203_sample_fetch(const struct device *dev, enum sensor_channel cha
 		return ret;
 	}
 
-	data->ps = ob1203_ps_raw_get(&buf[OB1203_REG_PS_DATA_0 - OB1203_REG_PS_DATA_0]);
-	data->ls_clear = ob1203_ls_raw_get(&buf[OB1203_REG_LS_CLEAR_DATA_0 - OB1203_REG_PS_DATA_0]);
-	data->ls_green = ob1203_ls_raw_get(&buf[OB1203_REG_LS_GREEN_DATA_0 - OB1203_REG_PS_DATA_0]);
-	data->ls_comp = ob1203_ls_raw_get(&buf[OB1203_REG_COMP_DATA_0 - OB1203_REG_PS_DATA_0]);
+	raw->ps = ob1203_ps_raw_get(&buf[OB1203_REG_PS_DATA_0 - OB1203_REG_PS_DATA_0]);
+	raw->ls_clear = ob1203_ls_raw_get(&buf[OB1203_REG_LS_CLEAR_DATA_0 - OB1203_REG_PS_DATA_0]);
+	raw->ls_green = ob1203_ls_raw_get(&buf[OB1203_REG_LS_GREEN_DATA_0 - OB1203_REG_PS_DATA_0]);
+	raw->ls_comp = ob1203_ls_raw_get(&buf[OB1203_REG_COMP_DATA_0 - OB1203_REG_PS_DATA_0]);
 
 	return 0;
+}
+
+static int ob1203_sample_fetch(const struct device *dev, enum sensor_channel chan)
+{
+	struct ob1203_data *data = dev->data;
+
+	if ((chan != SENSOR_CHAN_ALL) && (chan != SENSOR_CHAN_LIGHT) &&
+	    (chan != SENSOR_CHAN_PROX)) {
+		return -ENOTSUP;
+	}
+
+	return ob1203_read_raw(dev, &data->raw);
 }
 
 static int ob1203_channel_get(const struct device *dev, enum sensor_channel chan,
@@ -83,26 +89,26 @@ static int ob1203_channel_get(const struct device *dev, enum sensor_channel chan
 
 	switch ((int)chan) {
 	case SENSOR_CHAN_LIGHT:
-		ret = ob1203_ls_raw_to_micro_lux(data->ls_green, cfg->ls_gain, cfg->ls_res,
+		ret = ob1203_ls_raw_to_micro_lux(data->raw.ls_green, cfg->ls_gain, cfg->ls_res,
 						 cfg->lux_coeff, &micro_lux);
 		if (ret != 0) {
 			return ret;
 		}
 		return sensor_value_from_micro(val, (int64_t)micro_lux);
 	case SENSOR_CHAN_PROX:
-		val->val1 = data->ps;
+		val->val1 = data->raw.ps;
 		val->val2 = 0;
 		break;
 	case SENSOR_CHAN_OB1203_CLEAR_RAW:
-		val->val1 = (int32_t)data->ls_clear;
+		val->val1 = (int32_t)data->raw.ls_clear;
 		val->val2 = 0;
 		break;
 	case SENSOR_CHAN_OB1203_GREEN_RAW:
-		val->val1 = (int32_t)data->ls_green;
+		val->val1 = (int32_t)data->raw.ls_green;
 		val->val2 = 0;
 		break;
 	case SENSOR_CHAN_OB1203_COMP_RAW:
-		val->val1 = (int32_t)data->ls_comp;
+		val->val1 = (int32_t)data->raw.ls_comp;
 		val->val2 = 0;
 		break;
 	default:
@@ -159,6 +165,10 @@ static DEVICE_API(sensor, ob1203_api) = {
 	.attr_set = ob1203_attr_set,
 #ifdef CONFIG_OB1203_TRIGGER
 	.trigger_set = ob1203_trigger_set,
+#endif
+#ifdef CONFIG_SENSOR_ASYNC_API
+	.submit = ob1203_submit,
+	.get_decoder = ob1203_get_decoder,
 #endif
 };
 

@@ -112,11 +112,16 @@ struct ob1203_config {
 	uint8_t ps_period;
 };
 
-struct ob1203_data {
+/* One burst read of the result registers */
+struct ob1203_raw {
 	uint32_t ls_clear;
 	uint32_t ls_green;
 	uint32_t ls_comp;
 	uint16_t ps;
+};
+
+struct ob1203_data {
+	struct ob1203_raw raw;
 	/* Proximity thresholds set through attr_set, kept for data-ready mode */
 	uint16_t ps_thres_up;
 	uint16_t ps_thres_low;
@@ -138,6 +143,7 @@ struct ob1203_data {
 #endif /* CONFIG_OB1203_TRIGGER */
 };
 
+int ob1203_read_raw(const struct device *dev, struct ob1203_raw *raw);
 int ob1203_reg_write(const struct device *dev, uint8_t reg, uint8_t val);
 int ob1203_reg_update(const struct device *dev, uint8_t reg, uint8_t mask, uint8_t val);
 int ob1203_write_le(const struct device *dev, uint8_t reg, uint32_t val, uint8_t len);
@@ -146,6 +152,24 @@ int ob1203_write_le(const struct device *dev, uint8_t reg, uint32_t val, uint8_t
 int ob1203_trigger_init(const struct device *dev);
 int ob1203_trigger_set(const struct device *dev, const struct sensor_trigger *trig,
 		       sensor_trigger_handler_t handler);
+#endif
+
+#ifdef CONFIG_SENSOR_ASYNC_API
+/* Buffer filled by ob1203_submit() and read by the decoder */
+struct ob1203_encoded_data {
+	uint64_t timestamp_ns;
+	struct ob1203_raw raw;
+	/* Configuration needed to convert the raw values */
+	uint32_t lux_coeff;
+	uint8_t ls_gain;
+	uint8_t ls_res;
+	/* Channels requested in the read */
+	uint8_t has_light: 1;
+	uint8_t has_prox: 1;
+};
+
+void ob1203_submit(const struct device *dev, struct rtio_iodev_sqe *iodev_sqe);
+int ob1203_get_decoder(const struct device *dev, const struct sensor_decoder_api **decoder);
 #endif
 
 #endif /* ZEPHYR_DRIVERS_SENSOR_OB1203_OB1203_H_ */
