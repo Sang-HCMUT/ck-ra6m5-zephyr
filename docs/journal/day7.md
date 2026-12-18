@@ -6,6 +6,17 @@
 
 ---
 
+## 0. Điểm còn mở từ đợt đối chiếu tài liệu (NOTES §2, 2026-12-18)
+
+Board: **v1** (người dùng đã xác nhận).
+
+| Điểm | Cách kiểm | Kết quả |
+| --- | --- | --- |
+| Console SCI5 ra cổng USB J20 (RL78G1C). User manual không nói tới, chỉ có schematic | Cắm J20, xem Device Manager có cổng COM mới không, rồi chạy hello_world | |
+| Trạng thái J15 lúc nhận board (UM Table 2 ghi Open, Table 4/6 ghi Closed) | Nhìn jumper; nếu `west flash` lỗi kết nối thì thử cắm J15 | J15: cắm / hở. Flash được: |
+
+Khi đã có kết quả: cập nhật cột "Đã xác nhận" trong `docs/hardware.md` và sửa mục J15 trong `docs/hw-test.md`.
+
 ## 1. Bring-up bằng tay (`docs/hw-test.md` §1)
 
 | Bước | Kết quả | Log / ghi chú |
