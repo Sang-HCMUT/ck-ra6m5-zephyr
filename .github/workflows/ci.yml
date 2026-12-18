@@ -24,13 +24,21 @@ jobs:
       - name: Smoke build (manifest and toolchain are valid)
         run: west build -p -b ek_ra6m5 deps/zephyr/samples/hello_world -d build-smoke
 
-      - name: Build-only for ck_ra6m5
-        if: hashFiles('ck-ra6m5-zephyr/boards/renesas/ck_ra6m5/board.yml') != ''
-        run: west twister -p ck_ra6m5 --build-only -T deps/zephyr/samples/basic -T deps/zephyr/samples/hello_world -O twister-out-board
+      - name: Build every ck_ra6m5 image used on the bench
+        run: >
+          west twister -p ck_ra6m5 --build-only -O twister-out-board
+          -T deps/zephyr/samples/hello_world -T deps/zephyr/samples/basic
+          -T deps/zephyr/tests/drivers/flash/common
+          -T ck-ra6m5-zephyr/tests -T ck-ra6m5-zephyr/samples
 
-      - name: Layer 1 + 2 tests on native_sim
-        if: hashFiles('ck-ra6m5-zephyr/tests/**/tests.yaml') != ''
-        run: west twister -p native_sim -T ck-ra6m5-zephyr/tests -O twister-out-tests
+      - name: Install QEMU
+        run: sudo apt-get update && sudo apt-get install -y qemu-system-arm
+
+      - name: Layer 1 + 2 tests on native_sim and qemu_cortex_m3
+        run: >
+          west twister -O twister-out-tests --inline-logs
+          -p native_sim/native/64 -p qemu_cortex_m3
+          -T ck-ra6m5-zephyr/tests/unit -T ck-ra6m5-zephyr/tests/drivers
 
       - name: Upload twister reports
         if: always()
