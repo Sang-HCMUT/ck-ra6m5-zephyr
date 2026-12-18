@@ -13,8 +13,8 @@ Bảng này được trích từ bản text của PDF, nên phần bảng có th
 | Mục | Giá trị | Trang | Đã xác nhận |
 | --- | --- | --- | --- |
 | MCU | R7FA6M5BH3CFC, Cortex-M33, LQFP176 | 2 | ? |
-| XTAL chính | 24.000 MHz, X1 trên P212 (EXTAL) / P213 (XTAL) | 3 | ? |
-| Sub-clock | 32.768 kHz, X2 trên XCIN/XCOUT. Trong bản text có ký hiệu DNF gần X2, cần kiểm có lắp hay không | 3 | ? |
+| XTAL chính | 24.000 MHz, X1 trên P212 (EXTAL) / P213 (XTAL). **X1, C18, C19 đều ghi DNF** → board dùng HOCO 20 MHz làm nguồn PLL | 3 | sch (kiểm mắt thường trên board xem X1 có lắp không) |
+| Sub-clock | 32.768 kHz, X2 trên XCIN/XCOUT. Chỉ C20/C21 ghi DNF, X2 không ghi DNF. Chưa bật trong DTS | 3 | sch |
 | Reset | RESET#, nút S1 | 5 | ? |
 | Boot mode | P201/MD | 5, 7 | ? |
 
@@ -37,15 +37,15 @@ Jumper J16: cắm khi dùng JTAG ngoài. Jumper J15: bật TrustZone, **giữ m�
 
 | Chức năng | Chân | Mức tích cực | Trang | Đã xác nhận |
 | --- | --- | --- | --- | --- |
-| LED1 đỏ | P610 | ? | 5 | FSP |
-| LED3 xanh lá | P609 | ? | 5 | FSP |
-| LED4 xanh dương | P601 | ? | 5 | FSP |
-| LED2 RGB, kênh R | P602 | ? | 5 | FSP |
-| LED2 RGB, kênh G | P603 | ? | 5 | FSP |
-| LED2 RGB, kênh B | P605 | ? | 5 | FSP |
-| Nút user S2 | P804 (IRQ01 theo schematic) | Active low, pull-up ngoài R89 | 5 | ? |
+| LED1 đỏ | P610 | Active high | 5 | FSP, sch |
+| LED3 xanh lá | P609 | Active high | 5 | FSP, sch |
+| LED4 xanh dương | P601 | Active high | 5 | FSP, sch |
+| LED2 RGB, kênh R | P602 | Active low (anode chung lên 3.3 V) | 5 | FSP, sch |
+| LED2 RGB, kênh G | P603 | Active low | 5 | FSP, sch |
+| LED2 RGB, kênh B | P605 | Active low | 5 | FSP, sch |
+| Nút user S2 | P804 → `port_irq1` (khớp với `r7fa6m5xh.dtsi`) | Active low, pull-up ngoài R24 10K | 5 | sch |
 
-Mapping LED lấy theo FSP `ra/board/ra6m5_ck/board_leds.c` (repo `renesas/fsp`). Bản text của schematic trang 5 đã ghép nhầm LED1/3/4 với LED2. FSP không ghi mức tích cực của LED, nên phải xem PDF hoặc User's Manual. Dự kiến alias: `led0` = LED1, `sw0` = S2.
+Mapping LED lấy theo FSP `ra/board/ra6m5_ck/board_leds.c` (repo `renesas/fsp`). Bản text của schematic trang 5 đã ghép nhầm LED1/3/4 với LED2. Mức tích cực lấy từ bản vẽ PDF trang 5. Alias: `led0` = LED1, `led1` = LED3, `led2` = LED4, `sw0` = S2.
 
 Lưu ý: FSP có hai BSP riêng là `ra6m5_ck` (v1) và `ra6m5_ck_v2`. Nhìn silkscreen trên board để chắc mình đang có v1.
 
@@ -58,7 +58,7 @@ SCL0 = **P400**, SDA0 = **P401**. Pull-up ngoài 1.5 kΩ (R15/R16, trang 12).
 | Thiết bị | Địa chỉ 7-bit | INT | Reset | Driver Zephyr | Trang | Đã xác nhận |
 | --- | --- | --- | --- | --- | --- | --- |
 | HS3001 (nhiệt độ/độ ẩm) | 0x44 | – | – | `hs300x` có sẵn | 12 | ? |
-| **OB1203** (light/prox/PPG) | **0x53** | **P403 (IRQ14)** | – | **chưa có → viết** | 12 | ? |
+| **OB1203** (light/prox/PPG) | **0x53** | **P403 (IRQ14, khớp `port_irq14` trong dtsi)** | – | **chưa có → viết** | 12 | ? |
 | ZMOD4410 (khí trong nhà) | 0x32 | P402 (IRQ4) | P307 | không (cần thư viện đóng) | 13 | ? |
 | ZMOD4510 (khí ngoài trời) | 0x33 | P404 (IRQ15) | P306 | không (cần thư viện đóng) | 13 | ? |
 | ICP-10101 (áp suất) | 0x63 | – | – | `icp101xx` có sẵn | 14 | ? |

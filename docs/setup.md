@@ -41,6 +41,11 @@ west build -p -b ck_ra6m5 deps/zephyr/samples/hello_world
 west flash -r jlink
 ```
 
+### Lỗi đã gặp trên Windows
+
+- **Twister báo `Build failure`, log ghi `error reading ...c.obj: No such file or directory`**: đường dẫn file object vượt 260 ký tự (`MAX_PATH`). Gặp với các test có tên dài, ví dụ `sample.libraries.hash_map.*`. Cách sửa (cần quyền admin, một lần): `Set-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem LongPathsEnabled 1` rồi đăng xuất và đăng nhập lại. `west build` đơn lẻ không bị lỗi này.
+- **`pip install -r requirements.txt` báo xung đột với `nrfutil 5.2.0`** (protobuf, pyyaml): `nrfutil` bản cũ cài chung Python global. Nên tách sang venv nếu vẫn dùng `nrfutil`.
+
 SDK nằm ở `C:\Users\<user>\zephyr-sdk-1.0.1`, là đường dẫn Zephyr tự tìm. Nếu CMake báo không thấy SDK thì đặt biến `ZEPHYR_SDK_INSTALL_DIR`.
 
 ## WSL2 (lớp 1 và 2: `native_sim`, `qemu_cortex_m3`)
