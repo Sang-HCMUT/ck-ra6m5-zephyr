@@ -124,6 +124,18 @@ Mẫu:
 - Nguyên nhân: hằng mong đợi trong test viết 5 000 000 µlux (5 lux) thay vì 5 000 000 000 µlux (5000 lux). Hàm quy đổi đúng.
 - Bài học: viết hằng số lớn kèm chú thích đơn vị; chạy unit test sớm, ngay cả bằng gcc trên host khi chưa có native_sim.
 
+### 2026-12-18: CI: mọi test driver trên `native_sim` lỗi `DT_N_S_gpio_emul_PATH redefined`
+- Triệu chứng: CI lần đầu (run 50229020001). Trên `qemu_cortex_m3` các test pass, còn trên `native_sim` cả 3 biến thể test driver lỗi biên dịch `"DT_N_S_gpio_emul_*" redefined [-Werror]`.
+- Tầng nghi ngờ: devicetree của test (lỗi chỉ xảy ra trên một board).
+- Nguyên nhân: `native_sim.dts` đã có node `gpio0: gpio_emul`. Overlay của test thêm node `/gpio-emul`. Khi sinh macro, `-` đổi thành `_`, nên hai node khác nhau cùng ra một tên macro. dtc không báo lỗi vì hai tên node khác nhau.
+- Cách sửa: đổi tên node trong overlay thành `ob1203-int-gpio`.
+- Bài học: đặt tên node trong overlay của test cho riêng, không dùng tên chung như `gpio-emul` hay `i2c`, vì board khác có thể đã có node trùng tên sau khi đổi `-` thành `_`.
+
+### 2026-12-18: CI: `build_all/sensor` dừng ở Kconfig vì thiếu `hal_st`
+- Triệu chứng: job `upstream-dry-run`, mọi kịch bản của `build_all/sensor` báo `USE_STDC_LSM9DS1 ... has direct dependencies HAS_STMEMSC && 0` rồi `Aborting due to Kconfig warnings`. Driver OB1203 không liên quan.
+- Nguyên nhân: một số driver cảm biến trong cây Zephyr `select` symbol của `hal_st` và `hal_wurthelektronik`. `name-allowlist` trong `west.yml` không kéo hai module này, nên symbol chọn vào bị treo và Kconfig coi đó là lỗi. CI của Zephyr upstream kéo đủ module nên không gặp.
+- Cách sửa: job dry-run thêm `hal_st` và `hal_wurthelektronik` vào allowlist rồi chạy `west update` cho riêng hai module này. Workspace thường không bị ảnh hưởng.
+
 ---
 
 ## 4. Kết quả test
@@ -133,7 +145,9 @@ Mẫu:
 | 2026-12-18 | 1 (host gcc) | `gcc` + shim ztest, `tests/unit/ob1203_conv/src/main.c` | 8/8 pass | journal day3 |
 | 2026-12-18 | build | 10 cấu hình `west build` (ck_ra6m5, qemu_cortex_m3) | 10/10 build, 0 warning | journal day6 |
 | 2026-12-18 | build | `twister -p ck_ra6m5 --cmake-only` 11 kịch bản dùng trên board | 11/11 | journal day6 |
-| | 1, 2 (`native_sim`, `qemu_cortex_m3`) | CI GitHub Actions | chưa chạy | |
+| 2026-12-18 | 1 (`native_sim`, `qemu_cortex_m3`) | CI run 50229020001 | 12/12 trên mỗi nền | artifact `twister-reports` |
+| 2026-12-18 | 2 (`qemu_cortex_m3`) | CI run 50229020001, 3 biến thể trigger | own 17/18, global 17/18, none 15/18; phần còn lại là skip theo biến thể, 0 fail | artifact `twister-reports` |
+| 2026-12-18 | 2 (`native_sim`) | CI run 50229020001 | lỗi build, đã sửa (bug log ở trên); chờ chạy lại | |
 | | 3 (board) | `scripts/hw_test.ps1` | chưa chạy | |
 
 ---
