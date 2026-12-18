@@ -53,3 +53,58 @@ Signed-off-by: <your name> <your email>
 ```
 
 The PR description lists the twister summary from `docs/journal/day7.md`.
+
+---
+
+# Upstream PR: driver OB1203
+
+Open it after the driver passes on hardware (`docs/hw-test.md`, groups `driver`, `ob1203`).
+It does not depend on the board PR.
+
+## Stage the driver into a Zephyr tree
+
+```sh
+git -C <zephyr> switch -c sensor-ob1203 origin/main
+python3 ck-ra6m5-zephyr/scripts/stage_upstream.py <zephyr>
+```
+
+| From this repo | To upstream |
+| --- | --- |
+| `drivers/sensor/ob1203/` | `drivers/sensor/renesas/ob1203/` (+ lines in `drivers/sensor/renesas/{Kconfig,CMakeLists.txt}`) |
+| `dts/bindings/sensor/renesas,ob1203.yaml` | same path |
+| `include/zephyr/drivers/sensor/ob1203.h` | same path |
+| `tests/drivers/sensor/ob1203/` | same path, `ck_ra6m5` removed from `platform_allow` |
+| `tests/unit/ob1203_conv/src/main.c` | `tests/drivers/sensor/ob1203/src/conv.c` (second suite in the same test) |
+| – | node `ob1203@df` in `tests/drivers/build_all/sensor/i2c.dtsi`, `CONFIG_OB1203_TRIGGER_*` in `sensors_trigger_*.conf` |
+
+The sample and the board tests stay here: upstream does not take per-driver samples
+without a reason, and the board tests need the board.
+
+## Dry run (2026-12-18, Zephyr v4.5.0, `build/up`)
+
+| Check | Result |
+| --- | --- |
+| Driver test built in the upstream tree (`qemu_cortex_m3`, without this module) | pass |
+| `check_compliance.py`: Checkpatch, DevicetreeBindings, KconfigFormat, KeepSorted, CMakeStyle, YAMLLint, LicenseAndCopyright, TestMetadataFilename, Nits and the others | pass |
+| ClangFormat | notices fixed; one left on purpose: clang-format wants `}` of the config initializer joined to the `IF_ENABLED()` line |
+| Gitlint | fails until the commit has your `Signed-off-by:` |
+| Kconfig, ModulesMaintainers | fail only in this workspace: symbols from modules not fetched by `west.yml` (LVGL, Percepio, CMSIS-DSP), and the clone sits inside this west workspace. Re-run in a full `west init` workspace before pushing |
+| `build_all/sensor` | `native_sim` only; runs in CI job `upstream-dry-run` |
+
+## Before pushing
+
+- [ ] Layer 3 green for the driver (`driver` and `ob1203` groups), with the LA trace.
+- [ ] Rebase on current `main`, re-run `stage_upstream.py`, build again.
+- [ ] `./scripts/ci/check_compliance.py -c origin/main..` in a full workspace: all green.
+- [ ] `west twister -p native_sim -T tests/drivers/sensor/ob1203 -T tests/drivers/build_all/sensor`.
+- [ ] Commit `drivers: sensor: renesas: add OB1203 light and proximity driver`, signed off by you.
+- [ ] PR text: what is supported (LS lux from green, raw channels, PS, thresholds, data-ready),
+  what is not (PPG, SpO2, heart rate), the PART_ID decision, tested on CK-RA6M5.
+
+## Review comments to expect
+
+- **Async read/decoder API** (`sensor_read`, RTIO): newer drivers are often asked for it. The
+  driver has the classic fetch/get API only.
+- **Emulator backend for the generic sensor test** (`emul_sensor_driver_api`): optional,
+  sometimes requested.
+- **Private raw channels** in the public header: reviewers may ask whether they are needed.

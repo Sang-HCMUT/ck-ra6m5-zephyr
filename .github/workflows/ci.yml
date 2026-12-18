@@ -49,3 +49,39 @@ jobs:
             twister-out*/twister.json
             twister-out*/twister_report.xml
           if-no-files-found: ignore
+
+  # Same tests as the upstream CI runs on a driver PR, in the upstream layout
+  upstream-dry-run:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          path: ck-ra6m5-zephyr
+
+      - name: Set up Zephyr workspace and SDK
+        uses: zephyrproject-rtos/action-zephyr-setup@v1
+        with:
+          app-path: ck-ra6m5-zephyr
+          toolchains: arm-zephyr-eabi
+
+      - name: Stage the driver into the Zephyr tree
+        run: |
+          python3 ck-ra6m5-zephyr/scripts/stage_upstream.py deps/zephyr
+          # Stop this repo from also providing the driver as a module
+          rm ck-ra6m5-zephyr/zephyr/module.yml
+
+      - name: Driver tests and build_all on native_sim
+        run: >
+          west twister -O twister-out-upstream --inline-logs
+          -p native_sim -p native_sim/native/64
+          -T deps/zephyr/tests/drivers/sensor/ob1203
+          -T deps/zephyr/tests/drivers/build_all/sensor
+
+      - name: Upload twister report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: twister-upstream
+          path: twister-out-upstream/twister.json
+          if-no-files-found: ignore
