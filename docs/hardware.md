@@ -31,15 +31,17 @@ Bảng này được trích từ bản text của PDF, nên phần bảng có th
 | SWO / TDO | P109 | | 7 | ? |
 | TDI | P110 | | 7 | ? |
 
-Jumper J16: cắm khi dùng JTAG ngoài. Jumper J15: bật TrustZone, **giữ mặc định (không cắm)**.
+Jumper J16: cắm khi dùng JTAG ngoài (giữ S124 ở reset). Jumper J15 nối chân MD của RA6M5 vào debugger. User manual v1 tự mâu thuẫn ở điểm này: Table 2 ghi mặc định **Open** ("Enable TrustZone support"), còn Table 4 và Table 6 ghi **Closed** cho chế độ debug on-board. Cứ để nguyên như lúc nhận board. Nếu `west flash` không kết nối được thì thử cắm J15.
+
+Console: user manual v1 không nhắc tới bộ chuyển USB-serial. Theo schematic trang 15, SCI5 (P501/P502) đi qua RL78G1C ra **J20**; J14 chỉ nối với J-Link OB (S124). Cần xác nhận trên board rằng console ra cổng J20.
 
 ## LED và nút
 
 | Chức năng | Chân | Mức tích cực | Trang | Đã xác nhận |
 | --- | --- | --- | --- | --- |
-| LED1 đỏ | P610 | Active high | 5 | FSP, sch |
-| LED3 xanh lá | P609 | Active high | 5 | FSP, sch |
-| LED4 xanh dương | P601 | Active high | 5 | FSP, sch |
+| LED1 đỏ | P610 | Active high | 5 | FSP, sch, UM Table 13 |
+| LED3 xanh lá | P609 | Active high | 5 | FSP, sch, UM Table 13 |
+| LED4 xanh dương | P601 | Active high | 5 | FSP, sch, UM Table 13 |
 | LED2 RGB, kênh R | P602 | Active low (anode chung lên 3.3 V) | 5 | FSP, sch |
 | LED2 RGB, kênh G | P603 | Active low | 5 | FSP, sch |
 | LED2 RGB, kênh B | P605 | Active low | 5 | FSP, sch |

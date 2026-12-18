@@ -11,7 +11,7 @@ Nếu trễ, giữ theo thứ tự ưu tiên: board port pass test trên board �
   - Zephyr `main` @ `1806ef86003089850b6e460fd17d7313c132cb5d` (2026-12-17): grep `ob1203` trong `drivers/sensor`, `dts/bindings/sensor`, `include/zephyr/drivers/sensor`, `tests/drivers/sensor`, `tests/drivers/build_all/sensor`, `samples/sensor`, `boards/renesas` → 0 kết quả. Driver Renesas hiện có: `hs300x`, `hs400x`, `isl29035`.
   - GitHub search (PR + issue, mở và đã đóng) trên `zephyr` và `hal_renesas` với `OB1203`, `ck_ra6m5`, `ck-ra6m5`, `CK-RA6M5` → 0 kết quả.
   - Kiểm lại trước khi mở PR (ngày 7), vì trong tuần có thể có người gửi PR.
-- [ ] Tải đủ tài liệu: CK-RA6M5 User's Manual, RA6M5 HW Manual, RA6M5 Datasheet, OB1203 datasheet
+- [x] Tải tài liệu: CK-RA6M5 v1 User's Manual, RA6M5 HW Manual, OB1203 datasheet (đã đối chiếu, xem NOTES §2 2026-12-18). Còn thiếu RA6M5 Datasheet (thông số điện), chưa cần
 - [ ] Chuẩn bị logic analyzer + PulseView
 
 ## Ngày 1: toolchain + khung board

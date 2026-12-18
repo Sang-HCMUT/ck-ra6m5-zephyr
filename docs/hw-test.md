@@ -6,8 +6,10 @@ Mọi lệnh chạy từ `E:\CK_RA6M5`.
 
 ## 0. Chuẩn bị (5 phút)
 
-1. Cắm USB vào **J14** (J-Link OB). Nếu console không ra trên J14 thì cắm thêm **J20** (cổng USB-serial RL78G1C). Xem schematic trang 7 và 15.
-2. Tìm cổng COM của console: Device Manager → Ports. Nếu có hai cổng (J-Link CDC và RL78), thử cổng RL78 trước, vì SCI5 nối vào RL78.
+1. Cắm **hai** cáp USB: **J14** (DEBUG1, J-Link OB) để nạp code, và **J20** (USB-serial RL78G1C) để xem console. Theo schematic trang 7 và 15, SCI5 chỉ nối ra J20. User manual v1 không nhắc tới J20, nên đây là điểm cần xác nhận trên board.
+   - Jumper: giữ nguyên như lúc nhận board (J16 hở). Nếu `west flash` báo không kết nối được thì thử cắm J15. User manual v1 tự mâu thuẫn về J15, xem `docs/hardware.md`.
+   - LED5 (vàng) nhấp nháy nghĩa là J-Link chưa được PC nhận; sáng đứng là đã kết nối (UM §5.2.1).
+2. Tìm cổng COM của console: Device Manager → Ports. Rút J20 ra rồi cắm lại để biết cổng nào là của RL78.
 3. J-Link chưa có trong PATH. Script tự thêm `C:\Program Files\SEGGER\JLink_V924a`.
 4. Mở terminal 115200 8N1 (PuTTY hoặc `python -m serial.tools.miniterm COM5 115200`). Đóng terminal trước khi chạy twister, vì twister cần giữ cổng COM.
 
