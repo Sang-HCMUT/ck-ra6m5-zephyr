@@ -1,0 +1,35 @@
+# West manifest (T2 topology): this repository is the manifest repository.
+#
+#   mkdir ck-workspace && cd ck-workspace
+#   git clone <this repo> ck-ra6m5-zephyr
+#   west init -l ck-ra6m5-zephyr
+#   west update --narrow -o=--depth=1
+#
+# Zephyr and the HAL modules land in <workspace>/deps/, next to this repo.
+# The workspace topdir is the parent folder of this repository.
+#
+# Zephyr is pinned to v4.5.0 (same as the SDK 1.0.1 requirement). Before
+# opening an upstream PR, rebase the board/driver onto zephyr main.
+manifest:
+  version: "1.2"
+
+  self:
+    path: ck-ra6m5-zephyr
+
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: v4.5.0
+      path: zephyr # path-prefix below also applies here -> deps/zephyr
+      import:
+        path-prefix: deps
+        # Only what RA6M5, native_sim and qemu_cortex_m3 need.
+        name-allowlist:
+          - cmsis        # Cortex-M core headers (qemu_cortex_m3)
+          - cmsis_6      # Cortex-M33 core headers (RA6M5)
+          - hal_renesas  # FSP: RA SoC, pinctrl, SCI, IIC, flash drivers
+          - segger       # RTT console, useful when UART console is not up yet

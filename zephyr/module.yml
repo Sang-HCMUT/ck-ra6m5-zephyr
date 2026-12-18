@@ -1,0 +1,7 @@
+name: ck_ra6m5
+build:
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    board_root: .
+    dts_root: .

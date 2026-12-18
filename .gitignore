@@ -1,0 +1,22 @@
+# Build output
+build/
+build-*/
+twister-out*/
+
+# Local hardware map (contains probe serial numbers)
+map.yml
+
+# Vendor PDFs: copyrighted, keep local only
+docs/datasheets/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store

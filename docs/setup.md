@@ -1,0 +1,98 @@
+# Setup môi trường
+
+## Phiên bản đã pin
+
+| Thành phần | Phiên bản | Ghi chú |
+| --- | --- | --- |
+| Zephyr | v4.5.0 | Pin trong `west.yml`. Trước khi mở PR upstream thì rebase lên `main`. |
+| Zephyr SDK | 1.0.1 | Đúng với `deps/zephyr/SDK_VERSION`. Chỉ cần toolchain `arm-zephyr-eabi`. |
+| Module | `cmsis`, `cmsis_6`, `hal_renesas`, `segger` | Lọc bằng `name-allowlist` trong `west.yml` |
+| west | ≥ 1.2 | Máy hiện tại có 1.4.0 |
+| J-Link | V9.24a | |
+
+## Layout
+
+```
+E:\CK_RA6M5\              ← west topdir (.west\config)
+├── ck-ra6m5-zephyr\      ← manifest repo (git)
+└── deps\
+    ├── zephyr\           ← v4.5.0, không sửa trực tiếp
+    └── modules\hal\{cmsis, cmsis_6, renesas}, modules\debug\segger
+```
+
+`E:\ecu-ws` là workspace riêng của project STM32 (cũng dùng v4.5.0). Hai workspace độc lập, không dùng chung `deps`.
+
+## Windows (build, flash, debug)
+
+```powershell
+# Một lần: thêm J-Link vào PATH (User)
+[Environment]::SetEnvironmentVariable('Path', $env:Path + ';C:\Program Files\SEGGER\JLink_V924a', 'User')
+
+# Tạo workspace từ đầu (nếu clone lại repo ở máy khác)
+west init -l ck-ra6m5-zephyr
+west update --narrow -o=--depth=1
+pip install -r deps/zephyr/scripts/requirements.txt
+
+# Kiểm tra toolchain
+west build -p -b ek_ra6m5 deps/zephyr/samples/hello_world -d build-smoke
+
+# Sau khi có board ck_ra6m5
+west build -p -b ck_ra6m5 deps/zephyr/samples/hello_world
+west flash -r jlink
+```
+
+SDK nằm ở `C:\Users\<user>\zephyr-sdk-1.0.1`, là đường dẫn Zephyr tự tìm. Nếu CMake báo không thấy SDK thì đặt biến `ZEPHYR_SDK_INSTALL_DIR`.
+
+## WSL2 (lớp 1 và 2: `native_sim`, `qemu_cortex_m3`)
+
+`native_sim` chỉ build được trên Linux. QEMU cũng không có trong bản SDK cho Windows.
+
+```bash
+# PowerShell (admin): wsl --install -d Ubuntu-24.04, rồi khởi động lại
+
+# Trong Ubuntu
+sudo apt update
+sudo apt install --no-install-recommends git cmake ninja-build gperf ccache dfu-util \
+  device-tree-compiler wget python3-dev python3-venv xz-utils file make gcc \
+  gcc-multilib g++-multilib libsdl2-dev libmagic1
+
+python3 -m venv ~/.venv/zephyr && source ~/.venv/zephyr/bin/activate
+pip install west
+
+# Dùng chung workspace trên ổ E: (chậm hơn) hoặc clone riêng vào ~/ck-ws (nhanh hơn, khuyên dùng)
+mkdir -p ~/ck-ws && cd ~/ck-ws
+git clone /mnt/e/CK_RA6M5/ck-ra6m5-zephyr ck-ra6m5-zephyr
+west init -l ck-ra6m5-zephyr && west update --narrow -o=--depth=1
+pip install -r deps/zephyr/scripts/requirements.txt
+
+# SDK cho Linux (cần thêm host tools để có QEMU)
+cd ~ && wget https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v1.0.1/zephyr-sdk-1.0.1_linux-x86_64_minimal.tar.xz
+# giải nén, rồi chạy ./setup.sh và chọn cài toolchain arm-zephyr-eabi + host tools
+```
+
+Kiểm tên file SDK trên trang release `sdk-ng` v1.0.1 trước khi tải, vì tên gói có thể khác.
+
+Chạy test:
+
+```bash
+west twister -p native_sim -T ck-ra6m5-zephyr/tests
+west twister -p native_sim -p qemu_cortex_m3 -T ck-ra6m5-zephyr/tests/drivers/sensor/ob1203
+```
+
+## Board test (lớp 3)
+
+```powershell
+west twister --generate-hardware-map map.yml   # map.yml đã nằm trong .gitignore
+# sửa map.yml: platform: ck_ra6m5, runner: jlink, serial: COMx của RL78 USB-serial (J20)
+west twister --device-testing --hardware-map map.yml -p ck_ra6m5 -T <thư mục test>
+```
+
+## CI
+
+`.github/workflows/ci.yml` dùng `zephyrproject-rtos/action-zephyr-setup@v1`:
+
+1. Smoke build `hello_world` cho `ek_ra6m5`: kiểm manifest và toolchain.
+2. Build-only cho `ck_ra6m5`: chỉ chạy khi đã có `boards/renesas/ck_ra6m5/board.yml`.
+3. Twister `native_sim` trên `tests/`: chỉ chạy khi đã có `testcase.yaml`.
+
+`qemu_cortex_m3` chưa có trong CI. Thêm vào ở ngày 5, sau khi xác nhận runner có QEMU.
