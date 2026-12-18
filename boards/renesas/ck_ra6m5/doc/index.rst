@@ -11,8 +11,8 @@ on-board SEGGER J-Link debugger.
 **MCU and debug**
 
 - R7FA6M5BH3CFC in a 176-pin LQFP package
-- On-board J-Link OB (SWD) on the debug USB connector
-- USB-to-UART bridge for the console on the same debug USB connector
+- On-board J-Link OB (SWD) on the debug USB connector (J14)
+- RL78/G1C USB-to-UART bridge for the console (J20)
 
 **User interface**
 
@@ -56,13 +56,13 @@ Connections and IOs
 +------------+----------------+--------------------------------------+
 | Function   | Pin            | Note                                 |
 +============+================+======================================+
-| Console    | P501/P502      | SCI5 TXD/RXD, through the USB bridge |
+| Console    | P501/P502      | SCI5 TXD/RXD, USB bridge on J20      |
 +------------+----------------+--------------------------------------+
-| LED1       | P610           | ``led0``, active high                |
+| LED1 red   | P610           | ``led0``, active high                |
 +------------+----------------+--------------------------------------+
-| LED3       | P609           | ``led1``, active high                |
+| LED3 green | P609           | ``led1``, active high                |
 +------------+----------------+--------------------------------------+
-| LED4       | P601           | ``led2``, active high                |
+| LED4 blue  | P601           | ``led2``, active high                |
 +------------+----------------+--------------------------------------+
 | LED2 RGB   | P602/P603/P605 | red/green/blue, active low           |
 +------------+----------------+--------------------------------------+
@@ -93,8 +93,8 @@ default:
    :board: ck_ra6m5
    :goals: build flash
 
-The console is available on the virtual COM port of the same USB connection at
-115200 baud.
+The console is on the USB-to-UART bridge (J20) at 115200 baud. Connect J20 in
+addition to the debug USB port (J14).
 
 Debugging
 =========
