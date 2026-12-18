@@ -27,28 +27,28 @@ Nếu trễ, giữ theo thứ tự ưu tiên: board port pass test trên board �
 
 ## Ngày 2: hoàn thiện board port
 
-- [ ] UART, GPIO, I2C0, SPI, flash partitions trong `.dts`
-- [ ] `ck_ra6m5.yaml` có `supported:`
+- [x] UART, GPIO, I2C0 (HS3001, ICP-10101), flash partition, ioport7 cho loopback trong `.dts`. SPI không làm: không có thiết bị SPI trên board
+- [x] `ck_ra6m5.yaml` có `supported:` flash, gpio, i2c, uart. **Bỏ mục nào fail ở lớp 3**
 - **Test:** twister trên board thật
-  - [ ] `tests/drivers/uart`
-  - [ ] `tests/drivers/i2c`
+  - [ ] UART: `samples/hello_world` (harness console). `tests/drivers/uart/uart_basic_api` cần người gõ phím nên không dùng
+  - [ ] I2C: `tests/boards/ck_ra6m5/i2c_bus` (test `i2c_api` upstream cần cảm biến gy271)
   - [ ] `tests/drivers/flash/common`
   - [ ] `tests/drivers/gpio` (cần dây loopback)
 
 ## Ngày 3: driver OB1203, bước đầu
 
-- [ ] Đọc datasheet, điền bảng trong `NOTES.md` §1
-- [ ] Module driver: binding, Kconfig, CMakeLists, `init` đọc PART_ID
-- [ ] Tách hàm quy đổi raw → đơn vị thành hàm thuần
+- [x] Đọc datasheet, điền bảng trong `NOTES.md` §1
+- [x] Module driver: binding, Kconfig, CMakeLists, `init` nhận dạng chip (PART_ID không được công bố, xem NOTES §1)
+- [x] Tách hàm quy đổi raw → đơn vị thành hàm thuần (`ob1203_conv.c`)
 - **Test:**
-  - [ ] Unit test hàm quy đổi pass trên `native_sim`
+  - [ ] Unit test hàm quy đổi pass trên `native_sim`: chờ CI. Đã pass 8/8 bằng gcc trên host
   - [ ] Board thật: đọc đúng PART_ID
   - [ ] Có trace logic analyzer đọc PART_ID → `docs/la/`
 
 ## Ngày 4: fetch/get + emulator
 
-- [ ] `sample_fetch` / `channel_get` đầy đủ
-- [ ] I2C emulator `ob1203_emul.c` theo register map
+- [x] `sample_fetch` / `channel_get` đầy đủ
+- [x] I2C emulator `ob1203_emul.c` theo register map
 - **Test:**
   - [ ] Emulated ztest pass trên `native_sim`
   - [ ] Emulated ztest pass trên `qemu_cortex_m3`
@@ -56,10 +56,10 @@ Nếu trễ, giữ theo thứ tự ưu tiên: board port pass test trên board �
 
 ## Ngày 5: trigger + test lỗi + CI
 
-- [ ] Trigger data-ready qua P403
-- [ ] Sample gửi dữ liệu lên PC
-- [ ] Test nhánh lỗi: NACK, sai PART_ID, quá thời gian
-- [ ] GitHub Actions chạy lớp 1 + 2 mỗi lần push
+- [x] Trigger data-ready qua P403 (code xong, kiểm bằng emulator; board chờ lớp 3)
+- [x] Sample gửi dữ liệu lên PC (`samples/ob1203`, CSV qua console)
+- [x] Test nhánh lỗi: NACK lúc fetch, NACK lúc init, sai chip, ngưỡng ngoài dải, kênh không hỗ trợ. Không có test "quá thời gian": driver không chờ cờ nào
+- [x] GitHub Actions chạy lớp 1 + 2 mỗi lần push (chưa push nên chưa chạy)
 - **Test:**
   - [ ] Test lỗi pass trên emulator
   - [ ] CI xanh
@@ -67,8 +67,8 @@ Nếu trễ, giữ theo thứ tự ưu tiên: board port pass test trên board �
 ## Ngày 6: chạy lại toàn bộ, compliance, doc
 
 - [ ] Chạy lại cả ba lớp, fix bug
-- [ ] `check_compliance.py` sạch
-- [ ] `boards/renesas/ck_ra6m5/doc/index.rst`
+- [ ] `check_compliance.py` sạch: checkpatch với cấu hình Zephyr đã sạch trên mọi file mới; chạy đủ compliance trong cây upstream khi làm PR (`docs/upstream.md`)
+- [x] `boards/renesas/ck_ra6m5/doc/index.rst` (thiếu ảnh board `ck_ra6m5.webp`)
 - **Test:**
   - [ ] Cả ba lớp xanh
   - [ ] Compliance sạch

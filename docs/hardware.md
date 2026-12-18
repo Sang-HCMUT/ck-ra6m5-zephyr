@@ -115,7 +115,9 @@ P413 SS/CTS0, P411 MOSI/TXD0, P410 MISO/RXD0, P412 SCK, P004 IRQ9, P409 RESET, P
 - D9 P608, D8 P611, D1/TX P707 (TXD3), D0/RX P706 (RXD3).
 - D2..D7, A0..A5: bản text bị vỡ, xem PDF trang 9.
 
-Cặp chân gợi ý cho loopback GPIO trong `tests/drivers/gpio`: chọn hai chân GPIO trống trên PMOD2 (ví dụ P414 và P708), xác nhận trên PDF trước khi nối dây.
+Loopback GPIO cho `tests/drivers/gpio/gpio_basic_api`: **J5 chân 9 = P414** (GPIO/SSLB1, ngắt IRQ9) nối với **J5 chân 10 = P708** (GPIO/SSLB3). Đã xác nhận theo schematic trang 10 ("Pmod pin sequence"), chưa xác nhận trên board. P414 là đầu vào (`in-gpios`, `port_irq9`), P708 là đầu ra. Overlay: `tests/boards/ck_ra6m5/overlays/gpio_loopback.overlay`.
+
+Lưu ý: P004 (J5 chân 7) cũng là IRQ9. Không dùng hai chân này cùng lúc.
 
 ## Không có trên v1
 

@@ -2,29 +2,57 @@
 
 Zephyr RTOS board port for the Renesas **CK-RA6M5 v1** (RA6M5, Cortex-M33) and an out-of-tree sensor driver for the Renesas **OB1203** light/proximity/PPG sensor.
 
-> Status: work in progress. Sections marked _TBD_ are filled in only after the matching test passes.
+> Status: all software is written and builds cleanly; hardware (layer 3) results are pending.
+> A row says **pass** only after the test has run, never because it builds.
 
 ## What's here
 
 | Part | Path | Status |
 | --- | --- | --- |
-| Board port `ck_ra6m5` | `boards/renesas/ck_ra6m5/` | _TBD_ |
-| OB1203 DT binding | `dts/bindings/sensor/renesas,ob1203.yaml` | _TBD_ |
-| OB1203 driver + I2C emulator | `drivers/sensor/ob1203/` | _TBD_ |
-| Unit tests | `tests/unit/` | _TBD_ |
-| Emulated driver tests | `tests/drivers/sensor/ob1203/` | _TBD_ |
-| Sample | `samples/ob1203/` | _TBD_ |
-| Upstream PR | – | _TBD_ |
+| Board port `ck_ra6m5` | `boards/renesas/ck_ra6m5/` | builds; hardware run pending |
+| OB1203 DT binding | `dts/bindings/sensor/renesas,ob1203.yaml` | done |
+| OB1203 driver (fetch/get, thresholds, data-ready trigger, PM) | `drivers/sensor/ob1203/` | builds, 0 warnings |
+| OB1203 I2C emulator (fault injection: NACK, wrong part) | `drivers/sensor/ob1203/ob1203_emul.c` | builds |
+| Unit tests (conversion, datasheet example) | `tests/unit/ob1203_conv/` | 8/8 pass (host gcc); CI pending |
+| Emulated driver tests (14 cases, 3 trigger modes) | `tests/drivers/sensor/ob1203/` | CI pending |
+| Board tests (I2C bus scan, OB1203 on hardware) | `tests/boards/ck_ra6m5/` | hardware run pending |
+| Sample (CSV over console) | `samples/ob1203/` | builds |
+| Hardware test runner | `scripts/hw_test.ps1`, `docs/hw-test.md` | ready |
+| Upstream PR | `docs/upstream.md` | after hardware run |
 
 ## Board support
 
 | Peripheral | Pins | Tested on hardware |
 | --- | --- | --- |
-| Console (SCI5 → on-board USB-serial) | P501 TX, P502 RX | _TBD_ |
-| User LEDs | see `docs/hardware.md` | _TBD_ |
-| User button S2 | P804 | _TBD_ |
-| I2C0 (on-board sensors) | P400 SCL, P401 SDA | _TBD_ |
-| Internal code flash | – | _TBD_ |
+| Console (SCI5 → on-board USB-serial) | P501 TX, P502 RX | pending |
+| User LEDs | P610, P609, P601, RGB P602/P603/P605 | pending |
+| User button S2 | P804 (IRQ1) | pending |
+| I2C0 (on-board sensors, 400 kHz) | P400 SCL, P401 SDA | pending |
+| Internal data flash (`storage_partition`) | – | pending |
+
+The main crystal is not fitted on the CK-RA6M5, so the 200 MHz system clock comes
+from HOCO through the PLL. See `NOTES.md` §2.
+
+## OB1203 driver
+
+- Light: green channel converted to lux with the datasheet equation
+  `lux = (6 / gain) * 2^(20 - res) * C * G`; `C` comes from DT `ls-lux-coefficient`
+  (default derived from the datasheet Table 4 example).
+- Proximity: raw 16-bit counts on `SENSOR_CHAN_PROX`.
+- Raw clear, green and compensation channels via `SENSOR_CHAN_OB1203_*_RAW`.
+- Triggers: light threshold, proximity threshold, proximity data-ready on the INT pin.
+- The datasheet does not publish a PART_ID value; the driver identifies the part by its
+  documented reset values after a software reset.
+
+```dts
+&iic0 {
+	ob1203@53 {
+		compatible = "renesas,ob1203";
+		reg = <0x53>;
+		int-gpios = <&ioport4 3 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+	};
+};
+```
 
 ## Getting started
 
@@ -45,15 +73,20 @@ Three layers, each catching a different class of bug:
 | --- | --- | --- |
 | Unit | `native_sim` | `west twister -T ck-ra6m5-zephyr/tests/unit -p native_sim` |
 | Emulated | `native_sim`, `qemu_cortex_m3` | `west twister -T ck-ra6m5-zephyr/tests/drivers/sensor/ob1203 -p native_sim -p qemu_cortex_m3` |
-| Hardware | CK-RA6M5 | `west twister --device-testing --hardware-map map.yml -p ck_ra6m5 -T <test dir>` |
+| Hardware | CK-RA6M5 | `scripts/hw_test.ps1 -Port COMx` (see `docs/hw-test.md`) |
 
 ### Results
 
-_TBD: twister summary per layer._
+| Layer | Where | Result |
+| --- | --- | --- |
+| 1 Unit | host gcc (ztest shim) | 8/8 pass |
+| 1 + 2 | GitHub Actions, `native_sim/native/64` + `qemu_cortex_m3` | pending first push |
+| 3 Hardware | CK-RA6M5, `scripts/hw_test.ps1` | pending |
 
 ## Logic analyzer traces
 
-_TBD: images in `docs/la/`, with the matching driver output._
+Expected I2C frames and probe points: [`docs/la/README.md`](docs/la/README.md). Traces are
+added there after the hardware run.
 
 ## Engineering notes
 

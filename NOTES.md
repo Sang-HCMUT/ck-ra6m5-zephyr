@@ -8,30 +8,33 @@ Quy ước: mục mới nhất ở trên cùng mỗi phần. Ảnh trace logic a
 
 ## 1. Datasheet OB1203: trích cho driver
 
-Nguồn: OB1203 datasheet, phiên bản: `____`
+Nguồn: OB1203 datasheet, Renesas, tháng 7/2022, 72 trang (`docs/datasheets/ob1203.pdf`, không commit). Đối chiếu thêm FSP `rm_ob1203` (fsp v5.0.0).
 
 | Phần trong datasheet | Giá trị | Mục / trang | Vào đâu trong code |
 | --- | --- | --- | --- |
-| Địa chỉ I2C 7-bit | 0x53 (theo schematic tr.12) | | `reg` trong DT |
-| Tốc độ I2C tối đa | | | `clock-frequency` của bus |
-| Clock stretching | | | |
-| Thanh ghi PART_ID và giá trị mong đợi | | | `ob1203.h`, hàm `init` |
-| Thanh ghi config (ALS, PS, PPG) | | | `ob1203.h` |
-| Thanh ghi data (ALS, PS, raw) | | | `sample_fetch` |
-| Thanh ghi status / cờ data-ready | | | `sample_fetch`, trigger |
-| Power-up: thời gian chờ | | | `init` |
-| Soft reset: lệnh và thời gian chờ | | | `init` |
-| Thời gian chuyển đổi ALS / PS | | | `sample_fetch` |
-| Byte order, số bit của data | | | `channel_get` |
-| Công thức ra lux / proximity | | | hàm quy đổi (unit test) |
-| Chân INT: mức tích cực, cách xóa cờ | | | trigger, `int-gpios` |
-| Tùy chọn cấu hình: gain, độ phân giải, tốc độ, LED current | | | binding / Kconfig |
+| Địa chỉ I2C 7-bit | 0x53 | schematic tr.12 | `reg` trong DT |
+| Tốc độ I2C tối đa | 100 / 400 kHz | Table 4 | `clock-frequency` của bus (board: 400 kHz) |
+| Clock stretching | Không nêu | | Không cần xử lý |
+| Thanh ghi PART_ID và giá trị mong đợi | 0x3D, **giá trị không công bố** (mặc định ghi 00h). FSP cũng không kiểm | Table 12, tr.28–29 | `ob1203_check_id()`: nhận dạng bằng giá trị reset LS_RES_PERIOD 0x22, LS_GAIN 0x01, PPG_PS_GAIN 0x09; PART_ID chỉ log ra |
+| Thanh ghi config (ALS, PS, PPG) | MAIN_CTRL_0/1 0x15/0x16, PS_LED_CURR 0x17–0x18, PS_CAN_PULSES 0x19, PS_PWIDTH_PERIOD 0x1A, LS_RES_PERIOD 0x22, LS_GAIN 0x24 | Table 12 | `ob1203.h`, `ob1203_configure()` |
+| Thanh ghi data (ALS, PS, raw) | PS_DATA 0x02–0x03, LS_CLEAR 0x04–0x06, LS_GREEN 0x07–0x09, LS_BLUE, LS_RED, COMP 0x10–0x12 | Table 12 | `sample_fetch`: đọc burst 17 byte 0x02–0x12 |
+| Thanh ghi status / cờ data-ready | STATUS_0 0x00 (POR bit7, LS_INT bit1, LS_DATA bit0), STATUS_1 0x01 (PS_INT bit1, PS_DATA bit0). Đọc là xóa | 8.2.1–8.2.2 | trigger |
+| Power-up: thời gian chờ | tStart 10 ms | Table 4 | `OB1203_STARTUP_TIME_MS` |
+| Soft reset: lệnh và thời gian chờ | Ghi MAIN_CTRL_0 bit7. **Chip reset ngay và không ACK byte dữ liệu**; chờ khoảng 10 ms | 8.2.9 | `ob1203_init()` bỏ qua lỗi của lệnh ghi này; emulator mô phỏng bằng -EIO |
+| Thời gian chuyển đổi ALS / PS | Chu kỳ LS 25 ms–2 s, PS 3.125 ms–400 ms; thức dậy từ standby 1.5 ms | Table 4, 8.2.17, 8.2.22 | binding `ls-measurement-period-ms`, `ps-measurement-period-us`; PM resume |
+| Byte order, số bit của data | Little-endian. LS 20 bit (byte 2 chỉ dùng bit 3:0), PS 16 bit | 8.2.3–8.2.8 | `ob1203_ls_raw_get()`, `ob1203_ps_raw_get()` |
+| Công thức ra lux / proximity | Lux = (6/gain) · 2^(20−res) · (C1·R + C2·G + C3·B); hệ số tùy ứng dụng. Proximity: raw count, không có đơn vị | Eq. 1–3, tr.19 | `ob1203_ls_raw_to_micro_lux()` chỉ dùng kênh green, hệ số qua DT `ls-lux-coefficient` |
+| Chân INT: mức tích cực, cách xóa cờ | Open-drain, active low; xóa bằng đọc STATUS. PS data-ready: ngưỡng trên < ngưỡng dưới với PS_PERSIST = 0. LS chỉ có ngắt ngưỡng hoặc variance | tr.7, 7.6, 7.6.2 tr.24 | `int-gpios` có `GPIO_PULL_UP`; `ob1203_ps_trigger_config()` |
+| Tùy chọn cấu hình: gain, độ phân giải, tốc độ, LED current | LS gain 1/3/6; res 20/19/18/17/16/13 bit; LED current 10 bit; số xung 1–32; độ rộng xung 26/42/71 µs. PS_CAN_PULSES bit 2:0 phải là 010b | 8.2.11–8.2.18 | binding (chỉ số enum = mã thanh ghi), `OB1203_PS_CAN_PULSES_FIXED` |
 
 ### Ví dụ số liệu trong datasheet (dùng cho unit test)
 
 | Input raw | Kết quả mong đợi | Nguồn |
 | --- | --- | --- |
-| | | |
+| G = 4280 count, gain 1, 18 bit | 5000 lux (đèn LED 3050 K) → hệ số green 48676 µlux/count chuẩn hóa | Table 4 |
+| G = 12840 count, gain 3, 18 bit | 5000 lux | Table 4 (nhân theo gain) |
+| G = 25680 count, gain 6, 18 bit | 5000 lux | Table 4 |
+| byte {0xFF, 0xFF, 0xFF} | 0xFFFFF (bỏ 4 bit cao) | 8.2.4 |
 
 ---
 
@@ -91,11 +94,37 @@ Mẫu:
 
 ---
 
+### 2026-12-18: Driver OB1203 không được biên dịch dù Kconfig bật
+- Triệu chứng: test emulated báo `fatal error: ob1203.h: No such file or directory`, mặc dù `.config` có `CONFIG_OB1203=y`.
+- Tầng nghi ngờ: cấu hình (CMake/Kconfig).
+- Khoanh vùng: `.config` đúng; thư mục `drivers/sensor/ob1203` không có trong cây build.
+- Nguyên nhân: `drivers/sensor/CMakeLists.txt` kiểm `CONFIG_SENSOR_OB1203`, còn symbol thật là `CONFIG_OB1203`. CMake với tên symbol sai thì im lặng, không báo lỗi.
+- Cách sửa: `add_subdirectory_ifdef(CONFIG_OB1203 ob1203)`.
+- Test thêm để không lặp lại: test emulated include `ob1203.h` riêng của driver nên lỗi lộ ra ngay lúc biên dịch.
+
+### 2026-12-18: Test `i2c_bus` lỗi link `__device_dts_ord_129`
+- Triệu chứng: `undefined reference to __device_dts_ord_129` ở `DEVICE_DT_GET(icp10101)`.
+- Tầng nghi ngờ: cấu hình (module west).
+- Nguyên nhân: driver `icp101xx` có `depends on ZEPHYR_HAL_TDK_MODULE`, mà `west.yml` lọc module bằng `name-allowlist` nên chưa kéo `hal_tdk` về. Node DT có `okay` nhưng driver bị tắt, nên không có device.
+- Cách sửa: thêm `hal_tdk` vào `name-allowlist`.
+- Bài học: `DEVICE_DT_GET` lỗi link (không phải lỗi biên dịch) nghĩa là node bật nhưng driver không vào build: xem `depends on` của driver.
+
+### 2026-12-18: Unit test lux sai 1000 lần
+- Triệu chứng: `test_datasheet_example_all_gains` fail khi chạy bằng gcc trên host.
+- Nguyên nhân: hằng mong đợi trong test viết 5 000 000 µlux (5 lux) thay vì 5 000 000 000 µlux (5000 lux). Hàm quy đổi đúng.
+- Bài học: viết hằng số lớn kèm chú thích đơn vị; chạy unit test sớm, ngay cả bằng gcc trên host khi chưa có native_sim.
+
+---
+
 ## 4. Kết quả test
 
 | Ngày | Lớp | Lệnh | Kết quả | Log |
 | --- | --- | --- | --- | --- |
-| | | | | |
+| 2026-12-18 | 1 (host gcc) | `gcc` + shim ztest, `tests/unit/ob1203_conv/src/main.c` | 8/8 pass | journal day3 |
+| 2026-12-18 | build | 10 cấu hình `west build` (ck_ra6m5, qemu_cortex_m3) | 10/10 build, 0 warning | journal day6 |
+| 2026-12-18 | build | `twister -p ck_ra6m5 --cmake-only` 11 kịch bản dùng trên board | 11/11 | journal day6 |
+| | 1, 2 (`native_sim`, `qemu_cortex_m3`) | CI GitHub Actions | chưa chạy | |
+| | 3 (board) | `scripts/hw_test.ps1` | chưa chạy | |
 
 ---
 
