@@ -16,10 +16,10 @@ Nếu trễ, giữ theo thứ tự ưu tiên: board port pass test trên board �
 
 ## Ngày 1: toolchain + khung board
 
-- [ ] Tạo manifest repo, `west.yml`, `zephyr/module.yml`; `west init -l` + `west update`
-- [ ] Cài Zephyr SDK, J-Link Software
-- [ ] Xác nhận bảng chân trong `docs/hardware.md` với PDF (clock, SCI5, LED, nút, I2C0)
-- [ ] Board out-of-tree copy từ `ek_ra6m5`, sửa clock 24 MHz, console SCI5, LED, nút
+- [x] Tạo manifest repo, `west.yml`, `zephyr/module.yml`; `west init -l` + `west update`
+- [x] Cài Zephyr SDK, J-Link Software (J-Link chưa có trong PATH)
+- [x] Xác nhận bảng chân trong `docs/hardware.md` với PDF (clock, SCI5, LED, nút, I2C0)
+- [x] Board out-of-tree copy từ `ek_ra6m5`: clock HOCO (X1 không lắp), console SCI5, LED, nút, IIC0. Build pass, **chưa chạy trên board**
 - **Test:** board thật
   - [ ] `hello_world` in ra UART
   - [ ] `blinky` nháy LED

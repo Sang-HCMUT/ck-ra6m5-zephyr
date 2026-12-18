@@ -37,6 +37,21 @@ Nguồn: OB1203 datasheet, phiên bản: `____`
 
 ## 2. Tra manual RA6M5 / FSP
 
+### 2026-12-17: Board có thạch anh chính 24 MHz không?
+- Tài liệu: schematic trang 3.
+- Trả lời: X1 (24 MHz), C18, C19 đều ghi DNF, nên coi như không lắp. `ek_ra6m5` dùng `&xtal` cho PLL, không copy được.
+- Áp dụng vào: `ck_ra6m5.dts`, `&pll { clocks = <&hoco>; div = <2>; mul = <20 0>; }` → 200 MHz. `bsp_clock_cfg.h` của hal_renesas lấy nguồn PLL từ `clocks` trong DT, nên đổi được mà không sửa HAL.
+- Cần kiểm: giới hạn tần số vào/ra của PLL trong RA6M5 HW Manual, chương Clock Generation Circuit. USB FS (UCLK 48 MHz) cần nguồn clock chính xác, nên xem lại khi bật USB.
+
+### 2026-12-17: Mức tích cực của LED và nút
+- Tài liệu: schematic trang 5, FSP `ra/board/ra6m5_ck/board_leds.c`.
+- Trả lời: LED1/3/4 (P610/P609/P601) là active high. LED2 RGB (P602/P603/P605) dùng anode chung nên active low. S2 (P804) có pull-up 10K (R24) nên active low.
+- Ghi chú: bản text trích từ schematic đã ghép nhầm LED1/3/4 với LED2. Phải xem bản vẽ PDF.
+
+### 2026-12-17: Ngắt của S2 và OB1203
+- Tài liệu: `deps/zephyr/dts/arm/renesas/ra/ra6/r7fa6m5xh.dtsi`, phần `&ioport8` và `&ioport4`.
+- Trả lời: P804 thuộc `port_irq1`, P403 thuộc `port_irq14`, khớp với nhãn IRQ01/IRQ14 trên schematic. Slot NVIC do board tự chọn. Slot đã bị dtsi chiếm: 0–35, 38–39, 49–51, 54–60, 74–85. Board dùng 40 cho `port_irq1` và 86–89 cho IIC0.
+
 Mẫu:
 
 ```
