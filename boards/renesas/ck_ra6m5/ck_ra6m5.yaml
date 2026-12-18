@@ -7,7 +7,10 @@ flash: 2048
 toolchain:
   - zephyr
   - gnuarmemb
-# Only list features that have passed tests on hardware.
+# Features exercised by the hardware test run (docs/hw-test.md).
 supported:
+  - flash
   - gpio
+  - i2c
+  - uart
 vendor: renesas

@@ -112,6 +112,18 @@
 	clock-frequency = <I2C_BITRATE_FAST>;
 	pinctrl-0 = <&iic0_default>;
 	pinctrl-names = "default";
+
+	/* Schematic sheet 12 */
+	hs3001: hs3001@44 {
+		compatible = "renesas,hs300x";
+		reg = <0x44>;
+	};
+
+	/* Schematic sheet 14, behind the ISL33003 1.8 V level shifter */
+	icp10101: icp10101@63 {
+		compatible = "invensense,icp101xx";
+		reg = <0x63>;
+	};
 };
 
 &ioport0 {
@@ -127,6 +139,10 @@
 };
 
 &ioport6 {
+	status = "okay";
+};
+
+&ioport7 {
 	status = "okay";
 };
 
