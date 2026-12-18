@@ -39,8 +39,8 @@ ZTEST(ck_ra6m5_ob1203, test_light)
 
 	zassert_ok(sensor_sample_fetch(dev));
 	zassert_ok(sensor_channel_get(dev, SENSOR_CHAN_LIGHT, &lux));
-	zassert_ok(sensor_channel_get(dev, (enum sensor_channel)SENSOR_CHAN_OB1203_GREEN_RAW,
-				      &green));
+	zassert_ok(
+		sensor_channel_get(dev, (enum sensor_channel)SENSOR_CHAN_OB1203_GREEN_RAW, &green));
 
 	TC_PRINT("light: %d.%06d lux (green %d counts)\n", lux.val1, lux.val2, green.val1);
 

@@ -21,8 +21,7 @@ void ob1203_emul_set_reg(const struct emul *target, uint8_t reg, uint8_t val);
 uint8_t ob1203_emul_get_reg(const struct emul *target, uint8_t reg);
 
 /** Load the green, clear and comp light sensor channels (20 bit each). */
-void ob1203_emul_set_ls(const struct emul *target, uint32_t green, uint32_t clear,
-			uint32_t comp);
+void ob1203_emul_set_ls(const struct emul *target, uint32_t green, uint32_t clear, uint32_t comp);
 
 /** Load the proximity channel. */
 void ob1203_emul_set_ps(const struct emul *target, uint16_t ps);

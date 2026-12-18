@@ -15,7 +15,7 @@
 
 /* Datasheet Table 4: 5 klx of 3050 K LED light, 18 bit (code 2) */
 #define EXAMPLE_MICRO_LUX 5000000000ULL /* 5000 lux */
-#define EXAMPLE_TOLERANCE 10000ULL /* 0.01 lux */
+#define EXAMPLE_TOLERANCE 10000ULL      /* 0.01 lux */
 #define RES_CODE_18_BIT   2U
 #define RES_CODE_16_BIT   4U
 #define RES_CODE_13_BIT   5U
@@ -99,9 +99,9 @@ ZTEST(ob1203_conv, test_zero_counts)
 {
 	uint64_t micro_lux = 1U;
 
-	zassert_equal(ob1203_ls_raw_to_micro_lux(0U, GAIN_CODE_1, RES_CODE_13_BIT, LUX_COEFF,
-						 &micro_lux),
-		      0);
+	zassert_equal(
+		ob1203_ls_raw_to_micro_lux(0U, GAIN_CODE_1, RES_CODE_13_BIT, LUX_COEFF, &micro_lux),
+		0);
 	zassert_equal(micro_lux, 0U);
 }
 
@@ -126,9 +126,9 @@ ZTEST(ob1203_conv, test_invalid_arguments)
 	zassert_equal(ob1203_ls_raw_to_micro_lux(1U, 0U, OB1203_LS_RES_CODE_MAX + 1U, LUX_COEFF,
 						 &micro_lux),
 		      -EINVAL);
-	zassert_equal(ob1203_ls_raw_to_micro_lux(OB1203_LS_RAW_MAX + 1U, 0U, 0U, LUX_COEFF,
-						 &micro_lux),
-		      -EINVAL);
+	zassert_equal(
+		ob1203_ls_raw_to_micro_lux(OB1203_LS_RAW_MAX + 1U, 0U, 0U, LUX_COEFF, &micro_lux),
+		-EINVAL);
 	zassert_equal(ob1203_ls_raw_to_micro_lux(1U, 0U, 0U, LUX_COEFF, NULL), -EINVAL);
 }
 

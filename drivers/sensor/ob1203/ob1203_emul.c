@@ -82,8 +82,7 @@ static void ob1203_emul_put_ls(struct ob1203_emul_data *data, uint8_t reg, uint3
 	data->reg[reg + 2U] = (uint8_t)((val >> 16) & 0x0FU);
 }
 
-void ob1203_emul_set_ls(const struct emul *target, uint32_t green, uint32_t clear,
-			uint32_t comp)
+void ob1203_emul_set_ls(const struct emul *target, uint32_t green, uint32_t clear, uint32_t comp)
 {
 	struct ob1203_emul_data *data = target->data;
 
@@ -150,8 +149,7 @@ static int ob1203_emul_write(struct ob1203_emul_data *data, uint8_t reg, const u
 	return 0;
 }
 
-static int ob1203_emul_read(struct ob1203_emul_data *data, uint8_t reg, uint8_t *buf,
-			    uint32_t len)
+static int ob1203_emul_read(struct ob1203_emul_data *data, uint8_t reg, uint8_t *buf, uint32_t len)
 {
 	for (uint32_t i = 0U; i < len; i++) {
 		uint8_t addr = reg + (uint8_t)i;

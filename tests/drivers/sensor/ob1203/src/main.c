@@ -69,10 +69,8 @@ ZTEST(ob1203, test_init_resets_and_configures)
 	/* 26 us, 25 ms */
 	zassert_equal(ob1203_emul_get_reg(emul, OB1203_REG_PS_PWIDTH_PERIOD), 0x03U);
 	/* LS in LS mode and PS in PS mode, both enabled */
-	zassert_equal(ob1203_emul_get_reg(emul, OB1203_REG_MAIN_CTRL_0),
-		      OB1203_MAIN_CTRL_0_LS_EN);
-	zassert_equal(ob1203_emul_get_reg(emul, OB1203_REG_MAIN_CTRL_1),
-		      OB1203_MAIN_CTRL_1_PS_EN);
+	zassert_equal(ob1203_emul_get_reg(emul, OB1203_REG_MAIN_CTRL_0), OB1203_MAIN_CTRL_0_LS_EN);
+	zassert_equal(ob1203_emul_get_reg(emul, OB1203_REG_MAIN_CTRL_1), OB1203_MAIN_CTRL_1_PS_EN);
 }
 
 ZTEST(ob1203, test_light_lux)
@@ -97,14 +95,13 @@ ZTEST(ob1203, test_light_raw_channels)
 	ob1203_emul_set_ls(emul, 0x12345U, 0xFFFFFU, 0x00042U);
 	zassert_ok(sensor_sample_fetch_chan(dev, SENSOR_CHAN_LIGHT));
 
-	zassert_ok(sensor_channel_get(dev, (enum sensor_channel)SENSOR_CHAN_OB1203_GREEN_RAW,
-				      &val));
+	zassert_ok(
+		sensor_channel_get(dev, (enum sensor_channel)SENSOR_CHAN_OB1203_GREEN_RAW, &val));
 	zassert_equal(val.val1, 0x12345);
-	zassert_ok(sensor_channel_get(dev, (enum sensor_channel)SENSOR_CHAN_OB1203_CLEAR_RAW,
-				      &val));
+	zassert_ok(
+		sensor_channel_get(dev, (enum sensor_channel)SENSOR_CHAN_OB1203_CLEAR_RAW, &val));
 	zassert_equal(val.val1, 0xFFFFF);
-	zassert_ok(sensor_channel_get(dev, (enum sensor_channel)SENSOR_CHAN_OB1203_COMP_RAW,
-				      &val));
+	zassert_ok(sensor_channel_get(dev, (enum sensor_channel)SENSOR_CHAN_OB1203_COMP_RAW, &val));
 	zassert_equal(val.val1, 0x42);
 }
 
@@ -209,8 +206,7 @@ ZTEST(ob1203, test_trigger_prox_data_ready)
 	zassert_equal(ob1203_emul_get_reg(emul, OB1203_REG_PS_THRES_LOW_0), 0xFFU);
 	zassert_equal(ob1203_emul_get_reg(emul, OB1203_REG_PS_THRES_LOW_0 + 1U), 0xFFU);
 	zassert_equal(ob1203_emul_get_reg(emul, OB1203_REG_INT_PST) & 0x0FU, 0U);
-	zassert_equal(ob1203_emul_get_reg(emul, OB1203_REG_INT_CFG_1) &
-			      OB1203_INT_CFG_1_PS_INT_EN,
+	zassert_equal(ob1203_emul_get_reg(emul, OB1203_REG_INT_CFG_1) & OB1203_INT_CFG_1_PS_INT_EN,
 		      OB1203_INT_CFG_1_PS_INT_EN);
 
 	ob1203_emul_set_reg(emul, OB1203_REG_STATUS_1, OB1203_STATUS_1_PS_INT);
@@ -221,8 +217,7 @@ ZTEST(ob1203, test_trigger_prox_data_ready)
 	zassert_equal(ob1203_emul_get_reg(emul, OB1203_REG_STATUS_1), 0U);
 
 	zassert_ok(sensor_trigger_set(dev, &trig, NULL));
-	zassert_equal(ob1203_emul_get_reg(emul, OB1203_REG_INT_CFG_1) &
-			      OB1203_INT_CFG_1_PS_INT_EN,
+	zassert_equal(ob1203_emul_get_reg(emul, OB1203_REG_INT_CFG_1) & OB1203_INT_CFG_1_PS_INT_EN,
 		      0U);
 }
 
@@ -248,8 +243,7 @@ ZTEST(ob1203, test_trigger_light_threshold)
 	zassert_ok(k_sem_take(&trigger_sem, K_MSEC(500)));
 
 	zassert_ok(sensor_trigger_set(dev, &trig, NULL));
-	zassert_equal(ob1203_emul_get_reg(emul, OB1203_REG_INT_CFG_0) &
-			      OB1203_INT_CFG_0_LS_INT_EN,
+	zassert_equal(ob1203_emul_get_reg(emul, OB1203_REG_INT_CFG_0) & OB1203_INT_CFG_0_LS_INT_EN,
 		      0U);
 }
 

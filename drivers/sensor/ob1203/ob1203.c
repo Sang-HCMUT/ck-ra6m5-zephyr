@@ -187,8 +187,7 @@ static int ob1203_check_id(const struct device *dev)
 
 	if ((ls[0] != OB1203_LS_RES_PERIOD_RESET) || (ls[1] != OB1203_LS_GAIN_RESET) ||
 	    (ppg_ps_gain != OB1203_PPG_PS_GAIN_RESET)) {
-		LOG_ERR("Unexpected reset values 0x%02x 0x%02x 0x%02x", ls[0], ls[1],
-			ppg_ps_gain);
+		LOG_ERR("Unexpected reset values 0x%02x 0x%02x 0x%02x", ls[0], ls[1], ppg_ps_gain);
 		return -ENODEV;
 	}
 
@@ -209,7 +208,7 @@ static int ob1203_configure(const struct device *dev)
 
 	ret = ob1203_reg_write(dev, OB1203_REG_LS_RES_PERIOD,
 			       FIELD_PREP(OB1203_LS_RES_PERIOD_RES, cfg->ls_res) |
-			       FIELD_PREP(OB1203_LS_RES_PERIOD_PERIOD, cfg->ls_period));
+				       FIELD_PREP(OB1203_LS_RES_PERIOD_PERIOD, cfg->ls_period));
 	if (ret != 0) {
 		return ret;
 	}
@@ -226,14 +225,14 @@ static int ob1203_configure(const struct device *dev)
 
 	ret = ob1203_reg_write(dev, OB1203_REG_PS_CAN_PULSES,
 			       FIELD_PREP(OB1203_PS_CAN_PULSES_PULSES, cfg->ps_pulses) |
-			       OB1203_PS_CAN_PULSES_FIXED);
+				       OB1203_PS_CAN_PULSES_FIXED);
 	if (ret != 0) {
 		return ret;
 	}
 
 	return ob1203_reg_write(dev, OB1203_REG_PS_PWIDTH_PERIOD,
 				FIELD_PREP(OB1203_PS_PWIDTH_PERIOD_WIDTH, cfg->ps_pulse_width) |
-				FIELD_PREP(OB1203_PS_PWIDTH_PERIOD_PERIOD, cfg->ps_period));
+					FIELD_PREP(OB1203_PS_PWIDTH_PERIOD_PERIOD, cfg->ps_period));
 }
 
 static int ob1203_enable(const struct device *dev, bool enable)
@@ -241,8 +240,7 @@ static int ob1203_enable(const struct device *dev, bool enable)
 	int ret;
 
 	/* LS mode: green, clear and comp channels (datasheet 8.2.9) */
-	ret = ob1203_reg_write(dev, OB1203_REG_MAIN_CTRL_0,
-			       enable ? OB1203_MAIN_CTRL_0_LS_EN : 0U);
+	ret = ob1203_reg_write(dev, OB1203_REG_MAIN_CTRL_0, enable ? OB1203_MAIN_CTRL_0_LS_EN : 0U);
 	if (ret != 0) {
 		return ret;
 	}
@@ -324,18 +322,11 @@ static int ob1203_pm_action(const struct device *dev, enum pm_device_action acti
 }
 #endif
 
-#ifdef CONFIG_OB1203_TRIGGER
-#define OB1203_INT_GPIO(inst) .int_gpio = GPIO_DT_SPEC_INST_GET_OR(inst, int_gpios, {0}),
-#else
-#define OB1203_INT_GPIO(inst)
-#endif
-
 #define OB1203_DEFINE(inst)                                                                        \
 	static struct ob1203_data ob1203_data_##inst;                                              \
                                                                                                    \
 	static const struct ob1203_config ob1203_config_##inst = {                                 \
 		.i2c = I2C_DT_SPEC_INST_GET(inst),                                                 \
-		OB1203_INT_GPIO(inst)                                                              \
 		.lux_coeff = DT_INST_PROP(inst, ls_lux_coefficient),                               \
 		.ps_led_current = DT_INST_PROP(inst, ps_led_current),                              \
 		.ls_gain = DT_INST_ENUM_IDX(inst, ls_gain),                                        \
@@ -344,6 +335,8 @@ static int ob1203_pm_action(const struct device *dev, enum pm_device_action acti
 		.ps_pulses = DT_INST_ENUM_IDX(inst, ps_pulses),                                    \
 		.ps_pulse_width = DT_INST_ENUM_IDX(inst, ps_pulse_width_us),                       \
 		.ps_period = DT_INST_ENUM_IDX(inst, ps_measurement_period_us),                     \
+		IF_ENABLED(CONFIG_OB1203_TRIGGER,                                                  \
+			   (.int_gpio = GPIO_DT_SPEC_INST_GET_OR(inst, int_gpios, {0}),))          \
 	};                                                                                         \
                                                                                                    \
 	BUILD_ASSERT(DT_INST_PROP(inst, ps_led_current) <= 1023,                                   \

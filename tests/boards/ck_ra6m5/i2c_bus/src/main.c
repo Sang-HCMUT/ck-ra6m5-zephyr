@@ -41,8 +41,7 @@ ZTEST(ck_ra6m5_i2c, test_all_parts_ack)
 	for (size_t i = 0; i < ARRAY_SIZE(parts); i++) {
 		bool ack = i2c_probe(parts[i].addr);
 
-		TC_PRINT("0x%02x %-10s %s\n", parts[i].addr, parts[i].name,
-			 ack ? "ACK" : "NO ACK");
+		TC_PRINT("0x%02x %-10s %s\n", parts[i].addr, parts[i].name, ack ? "ACK" : "NO ACK");
 		if (!ack) {
 			missing++;
 		}

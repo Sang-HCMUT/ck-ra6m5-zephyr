@@ -45,8 +45,7 @@ static void ob1203_handle_int(const struct device *dev)
 	}
 }
 
-static void ob1203_gpio_callback(const struct device *port, struct gpio_callback *cb,
-				 uint32_t pins)
+static void ob1203_gpio_callback(const struct device *port, struct gpio_callback *cb, uint32_t pins)
 {
 	struct ob1203_data *data = CONTAINER_OF(cb, struct ob1203_data, gpio_cb);
 
@@ -137,7 +136,7 @@ int ob1203_trigger_set(const struct device *dev, const struct sensor_trigger *tr
 			ret = ob1203_reg_write(dev, OB1203_REG_INT_CFG_0,
 					       FIELD_PREP(OB1203_INT_CFG_0_LS_INT_SEL,
 							  OB1203_INT_CFG_0_LS_INT_SEL_GREEN) |
-					       OB1203_INT_CFG_0_LS_INT_EN);
+						       OB1203_INT_CFG_0_LS_INT_EN);
 		} else {
 			ret = ob1203_reg_update(dev, OB1203_REG_INT_CFG_0,
 						OB1203_INT_CFG_0_LS_INT_EN, 0U);
@@ -146,9 +145,8 @@ int ob1203_trigger_set(const struct device *dev, const struct sensor_trigger *tr
 			data->ls_handler = handler;
 			data->ls_trigger = trig;
 		}
-	} else if ((trig->chan == SENSOR_CHAN_PROX) &&
-		   ((trig->type == SENSOR_TRIG_THRESHOLD) ||
-		    (trig->type == SENSOR_TRIG_DATA_READY))) {
+	} else if ((trig->chan == SENSOR_CHAN_PROX) && ((trig->type == SENSOR_TRIG_THRESHOLD) ||
+							(trig->type == SENSOR_TRIG_DATA_READY))) {
 		if (handler != NULL) {
 			ret = ob1203_ps_trigger_config(dev, trig->type);
 		} else {
@@ -190,8 +188,8 @@ int ob1203_trigger_init(const struct device *dev)
 #if defined(CONFIG_OB1203_TRIGGER_OWN_THREAD)
 	k_sem_init(&data->gpio_sem, 0, K_SEM_MAX_LIMIT);
 	k_thread_create(&data->thread, data->thread_stack, CONFIG_OB1203_THREAD_STACK_SIZE,
-			ob1203_thread, data, NULL, NULL,
-			K_PRIO_COOP(CONFIG_OB1203_THREAD_PRIORITY), 0, K_NO_WAIT);
+			ob1203_thread, data, NULL, NULL, K_PRIO_COOP(CONFIG_OB1203_THREAD_PRIORITY),
+			0, K_NO_WAIT);
 	k_thread_name_set(&data->thread, dev->name);
 #elif defined(CONFIG_OB1203_TRIGGER_GLOBAL_THREAD)
 	k_work_init(&data->work, ob1203_work_cb);
