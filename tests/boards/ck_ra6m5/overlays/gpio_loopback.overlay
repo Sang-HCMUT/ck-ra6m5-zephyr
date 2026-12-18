@@ -1,0 +1,24 @@
+/*
+ * Copyright The Zephyr Project Contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Loopback for tests/drivers/gpio/gpio_basic_api: connect PMOD2 (J5)
+ * pin 9 (P414) to pin 10 (P708).
+ */
+
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+	resources {
+		compatible = "test-gpio-basic-api";
+		status = "okay";
+		out-gpios = <&ioport7 8 GPIO_ACTIVE_HIGH>;
+		in-gpios = <&ioport4 14 GPIO_ACTIVE_HIGH>;
+	};
+};
+
+/* P414 is IRQ9 (r7fa6m5xh.dtsi) */
+&port_irq9 {
+	interrupts = <42 12>;
+	status = "okay";
+};

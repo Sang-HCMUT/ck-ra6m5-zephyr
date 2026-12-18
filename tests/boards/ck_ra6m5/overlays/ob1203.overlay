@@ -1,0 +1,21 @@
+/*
+ * Copyright The Zephyr Project Contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * On-board OB1203 (schematic sheet 12): I2C0 address 0x53, INT on P403 (IRQ14).
+ */
+
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+&iic0 {
+	ob1203: ob1203@53 {
+		compatible = "renesas,ob1203";
+		reg = <0x53>;
+		int-gpios = <&ioport4 3 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+	};
+};
+
+&port_irq14 {
+	interrupts = <41 12>;
+	status = "okay";
+};

@@ -1,0 +1,9 @@
+common:
+  tags:
+    - drivers
+    - sensor
+  harness: ztest
+  platform_allow:
+    - ck_ra6m5
+tests:
+  boards.ck_ra6m5.ob1203: {}
