@@ -147,7 +147,8 @@ Mẫu:
 | 2026-12-18 | build | `twister -p ck_ra6m5 --cmake-only` 11 kịch bản dùng trên board | 11/11 | journal day6 |
 | 2026-12-18 | 1 (`native_sim`, `qemu_cortex_m3`) | CI run 50229020001 | 12/12 trên mỗi nền | artifact `twister-reports` |
 | 2026-12-18 | 2 (`qemu_cortex_m3`) | CI run 50229020001, 3 biến thể trigger | own 17/18, global 17/18, none 15/18; phần còn lại là skip theo biến thể, 0 fail | artifact `twister-reports` |
-| 2026-12-18 | 2 (`native_sim`) | CI run 50229020001 | lỗi build, đã sửa (bug log ở trên); chờ chạy lại | |
+| 2026-12-18 | 2 (`native_sim`) | CI run 50229020001 | lỗi build (bug log ở trên) | |
+| 2026-12-18 | 1, 2 (`native_sim`, `qemu_cortex_m3`) | CI run 50232848963, job `build-and-test` | **pass**: unit 12/12 mỗi nền; driver own 17/18, global 17/18, none 15/18 trên cả hai nền, còn lại là skip theo biến thể, 0 fail | artifact `twister-reports` |
 | | 3 (board) | `scripts/hw_test.ps1` | chưa chạy | |
 
 ---

@@ -41,7 +41,7 @@ Nếu trễ, giữ theo thứ tự ưu tiên: board port pass test trên board �
 - [x] Module driver: binding, Kconfig, CMakeLists, `init` nhận dạng chip (PART_ID không được công bố, xem NOTES §1)
 - [x] Tách hàm quy đổi raw → đơn vị thành hàm thuần (`ob1203_conv.c`)
 - **Test:**
-  - [ ] Unit test hàm quy đổi pass trên `native_sim`: chờ CI. Đã pass 8/8 bằng gcc trên host
+  - [x] Unit test hàm quy đổi pass trên `native_sim`: 12/12 (CI run 50232848963)
   - [ ] Board thật: đọc đúng PART_ID
   - [ ] Có trace logic analyzer đọc PART_ID → `docs/la/`
 
@@ -50,8 +50,8 @@ Nếu trễ, giữ theo thứ tự ưu tiên: board port pass test trên board �
 - [x] `sample_fetch` / `channel_get` đầy đủ
 - [x] I2C emulator `ob1203_emul.c` theo register map
 - **Test:**
-  - [ ] Emulated ztest pass trên `native_sim`
-  - [ ] Emulated ztest pass trên `qemu_cortex_m3`
+  - [x] Emulated ztest pass trên `native_sim` (CI run 50232848963)
+  - [x] Emulated ztest pass trên `qemu_cortex_m3` (CI run 50232848963)
   - [ ] Board thật: giá trị đo hợp lý so với tham chiếu
 
 ## Ngày 5: trigger + test lỗi + CI
@@ -59,10 +59,10 @@ Nếu trễ, giữ theo thứ tự ưu tiên: board port pass test trên board �
 - [x] Trigger data-ready qua P403 (code xong, kiểm bằng emulator; board chờ lớp 3)
 - [x] Sample gửi dữ liệu lên PC (`samples/ob1203`, CSV qua console)
 - [x] Test nhánh lỗi: NACK lúc fetch, NACK lúc init, sai chip, ngưỡng ngoài dải, kênh không hỗ trợ. Không có test "quá thời gian": driver không chờ cờ nào
-- [x] GitHub Actions chạy lớp 1 + 2 mỗi lần push (chưa push nên chưa chạy)
+- [x] GitHub Actions chạy lớp 1 + 2 mỗi lần push
 - **Test:**
-  - [ ] Test lỗi pass trên emulator
-  - [ ] CI xanh
+  - [x] Test lỗi pass trên emulator (NACK, sai PART_ID, lỗi bus khi fetch và async)
+  - [x] Job `build-and-test` xanh (run 50232848963); job `upstream-dry-run` đang chờ chạy lại
 
 ## Ngày 6: chạy lại toàn bộ, compliance, doc
 
@@ -84,7 +84,7 @@ Nếu trễ, giữ theo thứ tự ưu tiên: board port pass test trên board �
 ## Tiêu chí hoàn thành cuối tuần
 
 - [ ] Unit test pass, có test giá trị biên
-- [ ] Emulated test pass trên `native_sim` và `qemu_cortex_m3`, có ít nhất 3 test nhánh lỗi
+- [x] Emulated test pass trên `native_sim` và `qemu_cortex_m3`, có ít nhất 3 test nhánh lỗi
 - [ ] Twister trên board thật pass cho UART, GPIO, I2C, flash và driver cảm biến
 - [ ] Có ít nhất một ảnh trace logic analyzer khớp với giá trị đọc được
 - [ ] CI xanh trên GitHub
