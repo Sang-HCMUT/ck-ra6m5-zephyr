@@ -7,7 +7,7 @@
 #include <zephyr/dt-bindings/i2c/i2c.h>
 
 / {
-	test_gpio: gpio-emul {
+	test_gpio: ob1203-int-gpio {
 		compatible = "zephyr,gpio-emul";
 		gpio-controller;
 		#gpio-cells = <2>;
