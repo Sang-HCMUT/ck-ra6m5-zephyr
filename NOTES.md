@@ -149,6 +149,7 @@ Mẫu:
 | 2026-12-18 | 2 (`qemu_cortex_m3`) | CI run 50229020001, 3 biến thể trigger | own 17/18, global 17/18, none 15/18; phần còn lại là skip theo biến thể, 0 fail | artifact `twister-reports` |
 | 2026-12-18 | 2 (`native_sim`) | CI run 50229020001 | lỗi build (bug log ở trên) | |
 | 2026-12-18 | 1, 2 (`native_sim`, `qemu_cortex_m3`) | CI run 50232848963, job `build-and-test` | **pass**: unit 12/12 mỗi nền; driver own 17/18, global 17/18, none 15/18 trên cả hai nền, còn lại là skip theo biến thể, 0 fail | artifact `twister-reports` |
+| 2026-12-18 | 2 + build_all (cây Zephyr, bố cục upstream) | CI run 50234064678, job `upstream-dry-run` | **pass**: test driver 29/30, 29/30, 27/30 trên `native_sim` và `native_sim/native/64` (gồm cả unit test), còn lại là skip; `build_all/sensor` 16/16 build, 0 warning | artifact `twister-upstream` |
 | | 3 (board) | `scripts/hw_test.ps1` | chưa chạy | |
 
 ---

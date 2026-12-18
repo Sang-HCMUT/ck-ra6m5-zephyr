@@ -62,7 +62,7 @@ Nếu trễ, giữ theo thứ tự ưu tiên: board port pass test trên board �
 - [x] GitHub Actions chạy lớp 1 + 2 mỗi lần push
 - **Test:**
   - [x] Test lỗi pass trên emulator (NACK, sai PART_ID, lỗi bus khi fetch và async)
-  - [x] Job `build-and-test` xanh (run 50232848963); job `upstream-dry-run` đang chờ chạy lại
+  - [x] CI xanh: `build-and-test` và `upstream-dry-run` (run 50234064678)
 
 ## Ngày 6: chạy lại toàn bộ, compliance, doc
 
@@ -87,5 +87,5 @@ Nếu trễ, giữ theo thứ tự ưu tiên: board port pass test trên board �
 - [x] Emulated test pass trên `native_sim` và `qemu_cortex_m3`, có ít nhất 3 test nhánh lỗi
 - [ ] Twister trên board thật pass cho UART, GPIO, I2C, flash và driver cảm biến
 - [ ] Có ít nhất một ảnh trace logic analyzer khớp với giá trị đọc được
-- [ ] CI xanh trên GitHub
+- [x] CI xanh trên GitHub (run 50234064678)
 - [ ] PR board port đã mở: link `____`
