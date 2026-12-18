@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           path: ck-ra6m5-zephyr
 
@@ -42,7 +42,7 @@ jobs:
 
       - name: Upload twister reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: twister-reports
           path: |
@@ -55,7 +55,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           path: ck-ra6m5-zephyr
 
@@ -64,6 +64,13 @@ jobs:
         with:
           app-path: ck-ra6m5-zephyr
           toolchains: arm-zephyr-eabi
+
+      - name: Fetch the HAL modules that build_all/sensor needs
+        run: |
+          # Some in-tree sensor drivers select hal_st and hal_wurthelektronik
+          # symbols; without those modules Kconfig warns and aborts.
+          sed -i 's/^\( *\)- hal_tdk .*/&\n\1- hal_st\n\1- hal_wurthelektronik/' ck-ra6m5-zephyr/west.yml
+          west update --narrow -o=--depth=1 hal_st hal_wurthelektronik
 
       - name: Stage the driver into the Zephyr tree
         run: |
@@ -80,7 +87,7 @@ jobs:
 
       - name: Upload twister report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: twister-upstream
           path: twister-out-upstream/twister.json
