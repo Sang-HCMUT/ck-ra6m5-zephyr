@@ -41,6 +41,43 @@ west build -p -b ck_ra6m5 deps/zephyr/samples/hello_world
 west flash -r jlink
 ```
 
+### Build, clean và build lại
+
+Mọi lệnh chạy từ topdir của workspace (`E:\CK_RA6M5`).
+
+| Lệnh | Tác dụng |
+| --- | --- |
+| `west build -b ck_ra6m5 <app> -d build/<tên>` | Build tăng dần: chỉ biên dịch lại file đã đổi |
+| `west build -p -b ck_ra6m5 <app> -d build/<tên>` | `-p` (= `-p always`): xóa thư mục build rồi chạy lại CMake từ đầu |
+| `west build -t pristine -d build/<tên>` | Clean, không build lại |
+| `Remove-Item -Recurse -Force build` | Xóa mọi thư mục build, output twister, clone nháp |
+
+Mặc định là `-p auto`: chỉ build lại từ đầu khi đổi board hoặc đổi ứng dụng. Mỗi ứng dụng nên có một thư mục `-d` riêng để khỏi ghi đè lên nhau.
+
+**Phải dùng `-p`** khi sửa bất cứ thứ gì ngoài `.c`/`.h`:
+- `.dts`, `.dtsi`, `.overlay`, binding `.yaml`;
+- `Kconfig`, `*_defconfig`, `prj.conf`;
+- `board.yml`, `board.cmake`, `CMakeLists.txt`, `zephyr/module.yml`;
+- sau `west update` hoặc khi đổi phiên bản Zephyr.
+
+Build tăng dần sau khi sửa những file trên có thể vẫn dùng cấu hình cũ, và lỗi khi đó rất khó hiểu. Một bản build từ đầu cho `ck_ra6m5` mất khoảng 30 đến 60 giây.
+
+Build lại toàn bộ project:
+
+```powershell
+west build -p -b ck_ra6m5 deps/zephyr/samples/hello_world -d build/hw1
+west build -p -b ck_ra6m5 ck-ra6m5-zephyr/samples/ob1203 -d build/sample
+# Mọi image của lớp 3, build-only (giống CI)
+west twister -p ck_ra6m5 --build-only -T ck-ra6m5-zephyr/tests -T ck-ra6m5-zephyr/samples -O build/twister-board
+```
+
+Twister luôn build từ đầu, vào thư mục `-O` (mặc định `twister-out`).
+
+Nếu `-p` vẫn không hết lỗi:
+1. `west update`: `deps/` có thể lệch với `west.yml`.
+2. `west zephyr-export`: đăng ký lại Zephyr với CMake.
+3. Mở `build/<tên>/zephyr/zephyr.dts` và `build/<tên>/zephyr/.config` để xem cấu hình thật sau khi gộp. `zephyr.dts` ghi file và dòng nguồn của từng property.
+
 ### Lỗi đã gặp trên Windows
 
 - **Twister báo `Build failure`, log ghi `error reading ...c.obj: No such file or directory`**: đường dẫn file object vượt 260 ký tự (`MAX_PATH`). Gặp với các test có tên dài, ví dụ `sample.libraries.hash_map.*`. Cách sửa (cần quyền admin, một lần): `Set-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem LongPathsEnabled 1` rồi đăng xuất và đăng nhập lại. `west build` đơn lẻ không bị lỗi này.

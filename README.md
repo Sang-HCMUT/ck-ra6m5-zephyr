@@ -61,12 +61,15 @@ from HOCO through the PLL. See `NOTES.md` §2.
 
 ```sh
 mkdir ck-workspace && cd ck-workspace
-git clone <this repo> ck-ra6m5-zephyr
+git clone https://github.com/Sang-HCMUT/ck-ra6m5-zephyr ck-ra6m5-zephyr
 west init -l ck-ra6m5-zephyr
 west update --narrow -o=--depth=1
-west build -b ck_ra6m5 deps/zephyr/samples/hello_world
-west flash -r jlink
+west build -p -b ck_ra6m5 deps/zephyr/samples/hello_world -d build/hello
+west flash -r jlink -d build/hello
 ```
+
+`-p` rebuilds from scratch; use it after changing any devicetree, Kconfig or CMake file.
+Clean builds, rebuilding everything and Windows notes: [`docs/setup.md`](docs/setup.md).
 
 ## Testing
 
